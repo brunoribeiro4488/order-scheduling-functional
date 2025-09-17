@@ -1,0 +1,4368 @@
+<html>
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <title id="title">
+          pj\domain\schedule\AlgorithmMS03.scala.html
+        </title>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/css/theme.default.min.css" type="text/css"/><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/js/jquery.tablesorter.min.js"></script><link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/css/bootstrap.min.css" type="text/css"/><script src="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/js/bootstrap.min.js"></script><script type="text/javascript">
+        $(document).ready(function() {$(".tablesorter").tablesorter();});
+      </script>
+        <style>
+          table.codegrid { font-family: monospace; font-size: 12px; width: auto!important; }table.statementlist { width: auto!important; font-size: 13px; } table.codegrid td { padding: 0!important; border: 0!important } table td.linenumber { width: 40px!important; } 
+        </style>
+      </head>
+      <body style="font-family: monospace;">
+        <ul class="nav nav-tabs">
+          <li>
+            <a href="#codegrid" data-toggle="tab">Codegrid</a>
+          </li>
+          <li>
+            <a href="#statementlist" data-toggle="tab">Statement List</a>
+          </li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane active" id="codegrid">
+            <pre style='font-size: 12pt; font-family: courier, monospace;'>1 <span style=''>package pj.domain.schedule
+</span>2 <span style=''>
+</span>3 <span style=''>import pj.domain.DomainError
+</span>4 <span style=''>import pj.domain.model.{HumanResources, Order, PhysicalResources, Product, Task, TaskSchedule}
+</span>5 <span style=''>import pj.domain.simpleTypes.SimpleTypes.Result
+</span>6 <span style=''>
+</span>7 <span style=''>import scala.annotation.tailrec
+</span>8 <span style=''>import scala.collection.immutable.Queue
+</span>9 <span style=''>
+</span>10 <span style=''>object AlgorithmMS03:
+</span>11 <span style=''>
+</span>12 <span style=''>  // Represents a specific instance of a task to be scheduled.
+</span>13 <span style=''>  // Each production unit in an order will result in multiple TaskInstances (one per task in the product).
+</span>14 <span style=''>  case class TaskInstance(
+</span>15 <span style=''>                           orderId: String,
+</span>16 <span style=''>                           unitNumber: Int,
+</span>17 <span style=''>                           task: Task,
+</span>18 <span style=''>                           indexInProduct: Int,
+</span>19 <span style=''>                           dependencies: Int,
+</span>20 <span style=''>                           product: Product
+</span>21 <span style=''>                         )
+</span>22 <span style=''>
+</span>23 <span style=''>  // Captures the evolving state of the production schedule during the scheduling process.
+</span>24 <span style=''>  case class ScheduleState(
+</span>25 <span style=''>                            scheduled: List[TaskSchedule],
+</span>26 <span style=''>                            resourceTimeline: List[(Int, TaskSchedule)],
+</span>27 <span style=''>                            humanLoad: Map[String, Int],
+</span>28 <span style=''>                            completed: Set[(String, Int, String)]
+</span>29 <span style=''>                          )
+</span>30 <span style=''>
+</span>31 <span style=''>  // Main entry point of the MS03 scheduling algorithm.
+</span>32 <span style=''>  // Transforms the domain model inputs (orders, products, tasks, resources) into a scheduled task list.
+</span>33 <span style=''>  </span><span style='background: #AEF1AE'>def scheduleMS03</span><span style=''>(
+</span>34 <span style=''>                    prl: List[PhysicalResources],
+</span>35 <span style=''>                    hrl: List[HumanResources],
+</span>36 <span style=''>                    tl: List[Task],
+</span>37 <span style=''>                    pl: List[Product],
+</span>38 <span style=''>                    ol: List[Order]
+</span>39 <span style=''>                  ): Result[List[TaskSchedule]] =
+</span>40 <span style=''>
+</span>41 <span style=''>    //Maps with ids for all products and tasks
+</span>42 <span style=''>    val productMap = </span><span style='background: #AEF1AE'>pl.map(p =&gt; p.idProduct.to -&gt; p).toMap</span><span style=''>
+</span>43 <span style=''>    val taskMap = </span><span style='background: #AEF1AE'>tl.map(t =&gt; t.id.to -&gt; t).toMap</span><span style=''>
+</span>44 <span style=''>
+</span>45 <span style=''>
+</span>46 <span style=''>    //For each order gets the corresponding product and
+</span>47 <span style=''>    //for each product unit Create a list of TaskInstances representing that unit’s task sequence.
+</span>48 <span style=''>    val allTasks: List[TaskInstance] = </span><span style='background: #AEF1AE'>ol.flatMap { order =&gt;
+</span>49 <span style=''></span><span style='background: #AEF1AE'>      val product = productMap(order.product.idProduct.to)
+</span>50 <span style=''></span><span style='background: #AEF1AE'>      (1 to order.quantity.to).toList.flatMap { unit =&gt;
+</span>51 <span style=''></span><span style='background: #AEF1AE'>        product.taskList.zipWithIndex.map { case (taskRef, idx) =&gt;
+</span>52 <span style=''></span><span style='background: #AEF1AE'>          // First task gets dependencies = 0(ready immediately); others get 1(wait for their predecessor).
+</span>53 <span style=''></span><span style='background: #AEF1AE'>          TaskInstance(order.idOrder.to, unit, taskMap(taskRef.id.to), idx, if idx == 0 then 0 else 1, product)
+</span>54 <span style=''></span><span style='background: #AEF1AE'>        }
+</span>55 <span style=''></span><span style='background: #AEF1AE'>      }
+</span>56 <span style=''></span><span style='background: #AEF1AE'>    }</span><span style=''>
+</span>57 <span style=''>
+</span>58 <span style=''>    //Divide tasks into:
+</span>59 <span style=''>    //Ready queue: tasks that can start immediately (no dependencies).
+</span>60 <span style=''>    //Waiting list: tasks that depend on another task being completed.
+</span>61 <span style=''>    val (initialReady, waiting) = </span><span style='background: #AEF1AE'>allTasks.partition(_.dependencies == 0)</span><span style=''>
+</span>62 <span style=''>    val initialState = ScheduleState(</span><span style='background: #AEF1AE'>Nil</span><span style=''>, </span><span style='background: #AEF1AE'>Nil</span><span style=''>, </span><span style='background: #AEF1AE'>Map.empty</span><span style=''>, </span><span style='background: #AEF1AE'>Set.empty</span><span style=''>)
+</span>63 <span style=''>
+</span>64 <span style=''>    </span><span style='background: #AEF1AE'>scheduleReadyQueue(Queue.from(initialReady), waiting, initialState, prl, hrl)
+</span>65 <span style=''></span><span style='background: #AEF1AE'>      .map(_.scheduled.sortBy(ts =&gt; (ts.end, ts.start)).reverse)</span><span style=''>
+</span>66 <span style=''>
+</span>67 <span style=''>  // Recursive scheduler that processes ready-to-run tasks and updates state
+</span>68 <span style=''>  </span><span style='background: #AEF1AE'>@tailrec
+</span>69 <span style=''></span><span style='background: #AEF1AE'>  def scheduleReadyQueue</span><span style=''>(
+</span>70 <span style=''>                          ready: Queue[TaskInstance],
+</span>71 <span style=''>                          waiting: List[TaskInstance],
+</span>72 <span style=''>                          state: ScheduleState,
+</span>73 <span style=''>                          prl: List[PhysicalResources],
+</span>74 <span style=''>                          hrl: List[HumanResources]
+</span>75 <span style=''>                        ): Result[ScheduleState] =
+</span>76 <span style=''>
+</span>77 <span style=''>    if </span><span style='background: #AEF1AE'>ready.isEmpty</span><span style=''> then
+</span>78 <span style=''>      // No more tasks ready to schedule, return final state
+</span>79 <span style=''>      </span><span style='background: #AEF1AE'>Right(state)</span><span style=''>
+</span>80 <span style=''>    else
+</span>81 <span style=''>        // Take the next task from the queue to attempt scheduling
+</span>82 <span style=''>      </span><span style='background: #AEF1AE'>val (ti, tail) = ready.dequeue
+</span>83 <span style=''></span><span style='background: #AEF1AE'>
+</span>84 <span style=''></span><span style='background: #AEF1AE'>      val resourceTypes: List[String] = ti.task.resourceList.map(_.to)
+</span>85 <span style=''></span><span style='background: #AEF1AE'>
+</span>86 <span style=''></span><span style='background: #AEF1AE'>      // Check if the task is logically schedulable (i.e. enough matching resources exist)
+</span>87 <span style=''></span><span style='background: #AEF1AE'>      val enoughHumans = hrl.lengthCompare(resourceTypes.size) &gt;= 0
+</span>88 <span style=''></span><span style='background: #AEF1AE'>      val compatiblePerType = resourceTypes.distinct.forall { resType =&gt;
+</span>89 <span style=''></span><span style='background: #AEF1AE'>        val availablePR = prl.count(_.tipo.to == resType)
+</span>90 <span style=''></span><span style='background: #AEF1AE'>        val availableHR = hrl.count(_.tipo.exists(_.to == resType))
+</span>91 <span style=''></span><span style='background: #AEF1AE'>        availablePR &gt;= resourceTypes.count(_ == resType) &amp;&amp; availableHR &gt;= resourceTypes.count(_ == resType)
+</span>92 <span style=''></span><span style='background: #AEF1AE'>      }
+</span>93 <span style=''></span><span style='background: #AEF1AE'>
+</span>94 <span style=''></span><span style='background: #AEF1AE'>      val canEverBeScheduled = compatiblePerType &amp;&amp; enoughHumans
+</span>95 <span style=''></span><span style='background: #AEF1AE'>
+</span>96 <span style=''></span><span style='background: #AEF1AE'>      if !canEverBeScheduled then
+</span>97 <span style=''></span><span style='background: #AEF1AE'>        // If the task is fundamentally unschedulable, abort with error
+</span>98 <span style=''></span><span style='background: #AEF1AE'>        Left(DomainError.ImpossibleSchedule)
+</span>99 <span style=''></span><span style='background: #AEF1AE'>      else
+</span>100 <span style=''></span><span style='background: #AEF1AE'>        // Determine the earliest time this task can start, based on previous tasks in the product
+</span>101 <span style=''></span><span style='background: #AEF1AE'>        val earliestStart = getEarliestStart(ti, state)
+</span>102 <span style=''></span><span style='background: #AEF1AE'>
+</span>103 <span style=''></span><span style='background: #AEF1AE'>        // Try to schedule the task at the earliest possible time
+</span>104 <span style=''></span><span style='background: #AEF1AE'>        // This LazyList tries time = earliestStart, earliestStart + 1, ... until one works
+</span>105 <span style=''></span><span style='background: #AEF1AE'>        val scheduledResult = LazyList.from(earliestStart).map { t =&gt;
+</span>106 <span style=''></span><span style='background: #AEF1AE'>          // Try to allocate resources and build a TaskSchedule for this start time
+</span>107 <span style=''></span><span style='background: #AEF1AE'>          scheduleTaskAtTime(ti.task, ti.orderId, ti.unitNumber, t, state, prl, hrl).map:
+</span>108 <span style=''></span><span style='background: #AEF1AE'>            case (ts, updatedLoad) =&gt;
+</span>109 <span style=''></span><span style='background: #AEF1AE'>              // Task scheduled successfully: mark it as completed
+</span>110 <span style=''></span><span style='background: #AEF1AE'>              val newCompleted = state.completed + ((ti.orderId, ti.unitNumber, ti.task.id.to))
+</span>111 <span style=''></span><span style='background: #AEF1AE'>              // Unlock next task in the product if this one is its dependency
+</span>112 <span style=''></span><span style='background: #AEF1AE'>              val newlyReady = waiting.filter(w =&gt;
+</span>113 <span style=''></span><span style='background: #AEF1AE'>                w.orderId == ti.orderId &amp;&amp;
+</span>114 <span style=''></span><span style='background: #AEF1AE'>                  w.unitNumber == ti.unitNumber &amp;&amp;
+</span>115 <span style=''></span><span style='background: #AEF1AE'>                  ti.product.taskList.drop(ti.indexInProduct + 1).headOption.exists(_.id == w.task.id) &amp;&amp;
+</span>116 <span style=''></span><span style='background: #AEF1AE'>                  newCompleted.contains((w.orderId, w.unitNumber, ti.task.id.to))
+</span>117 <span style=''></span><span style='background: #AEF1AE'>              )
+</span>118 <span style=''></span><span style='background: #AEF1AE'>
+</span>119 <span style=''></span><span style='background: #AEF1AE'>              val remainingWaiting = waiting.filterNot(newlyReady.contains)
+</span>120 <span style=''></span><span style='background: #AEF1AE'>
+</span>121 <span style=''></span><span style='background: #AEF1AE'>              // Update the schedule state with the new task
+</span>122 <span style=''></span><span style='background: #AEF1AE'>              val newState = ScheduleState(ts :: state.scheduled, // Add the task to scheduled list
+</span>123 <span style=''></span><span style='background: #AEF1AE'>                (t, ts) :: state.resourceTimeline, // Track resource usage at this time
+</span>124 <span style=''></span><span style='background: #AEF1AE'>                updatedLoad, // Update human workload
+</span>125 <span style=''></span><span style='background: #AEF1AE'>                newCompleted // Mark task as completed
+</span>126 <span style=''></span><span style='background: #AEF1AE'>              )
+</span>127 <span style=''></span><span style='background: #AEF1AE'>
+</span>128 <span style=''></span><span style='background: #AEF1AE'>              // Return updated state + unlocked tasks
+</span>129 <span style=''></span><span style='background: #AEF1AE'>              (newState, newlyReady, remainingWaiting)
+</span>130 <span style=''></span><span style='background: #AEF1AE'>          // Take the first time t for which scheduling succeeded
+</span>131 <span style=''></span><span style='background: #AEF1AE'>        }.collectFirst { case Right(r) =&gt; r }
+</span>132 <span style=''></span><span style='background: #AEF1AE'>
+</span>133 <span style=''></span><span style='background: #AEF1AE'>        scheduledResult match
+</span>134 <span style=''></span><span style='background: #AEF1AE'>          case Some((newState, unlocked, newWaiting)) =&gt;
+</span>135 <span style=''></span><span style='background: #AEF1AE'>            // Task successfully scheduled, so we continue with remaining + newly ready tasks
+</span>136 <span style=''></span><span style='background: #AEF1AE'>            scheduleReadyQueue(tail.enqueueAll(unlocked), newWaiting, newState, prl, hrl)
+</span>137 <span style=''></span><span style='background: #AEF1AE'>          case None </span><span style='background: #F0ADAD'>=&gt;
+</span>138 <span style=''></span><span style='background: #F0ADAD'>            // Could not schedule task at any tried time because all resources were busy
+</span>139 <span style=''></span><span style='background: #F0ADAD'>            // Instead of failing, we re-enqueue the task to retry later
+</span>140 <span style=''></span><span style='background: #F0ADAD'>            // This enables parallelism: another task might free up the needed resources
+</span>141 <span style=''></span><span style='background: #F0ADAD'>            scheduleReadyQueue(tail.enqueue(ti), waiting, state, prl, hrl)</span><span style=''>
+</span>142 <span style=''>
+</span>143 <span style=''>  // Determines the earliest start time for a task instance, based on its dependency (previous task in the product's sequence)
+</span>144 <span style=''>  </span><span style='background: #AEF1AE'>def getEarliestStart</span><span style=''>(ti: TaskInstance, state: ScheduleState): Int =
+</span>145 <span style=''>    if ti.indexInProduct == 0 then </span><span style='background: #AEF1AE'>0</span><span style=''>
+</span>146 <span style=''>    else
+</span>147 <span style=''>      </span><span style='background: #AEF1AE'>ti.product.taskList.lift(ti.indexInProduct - 1) match
+</span>148 <span style=''></span><span style='background: #AEF1AE'>        case Some(prevTask) =&gt;
+</span>149 <span style=''></span><span style='background: #AEF1AE'>          // Find the end time of the previous task in the product's sequence for the same unit
+</span>150 <span style=''></span><span style='background: #AEF1AE'>          state.scheduled.find(ts =&gt;
+</span>151 <span style=''></span><span style='background: #AEF1AE'>            ts.orderID.to == ti.orderId &amp;&amp;
+</span>152 <span style=''></span><span style='background: #AEF1AE'>              ts.productNumber == ti.unitNumber &amp;&amp;
+</span>153 <span style=''></span><span style='background: #AEF1AE'>              ts.task.to == prevTask.id.to
+</span>154 <span style=''></span><span style='background: #AEF1AE'>          ).map(_.end).getOrElse(0)
+</span>155 <span style=''></span><span style='background: #AEF1AE'>        case None </span><span style='background: #F0ADAD'>=&gt; 0</span><span style=''>
+</span>156 <span style=''>
+</span>157 <span style=''>  // Attempts to schedule a task at a given start time.
+</span>158 <span style=''>  // Returns the resulting TaskSchedule and updated human load if successful.
+</span>159 <span style=''>  </span><span style='background: #AEF1AE'>def scheduleTaskAtTime</span><span style=''>(
+</span>160 <span style=''>                          task: Task,
+</span>161 <span style=''>                          orderId: String,
+</span>162 <span style=''>                          unitNumber: Int,
+</span>163 <span style=''>                          start: Int,
+</span>164 <span style=''>                          state: ScheduleState,
+</span>165 <span style=''>                          prl: List[PhysicalResources],
+</span>166 <span style=''>                          hrl: List[HumanResources]
+</span>167 <span style=''>                        ): Result[(TaskSchedule, Map[String, Int])] =
+</span>168 <span style=''>
+</span>169 <span style=''>    val resourceTypes: List[String] = </span><span style='background: #AEF1AE'>task.resourceList.map(_.to)</span><span style=''>
+</span>170 <span style=''>
+</span>171 <span style=''>    // Tries to allocate the required physical and human resources for a task at a specific time.
+</span>172 <span style=''>    // Returns the allocated resource pairs if successful, or None if allocation fails.
+</span>173 <span style=''>    </span><span style='background: #AEF1AE'>def allocateResourcesForTask</span><span style=''>(
+</span>174 <span style=''>                                  resources: List[String],
+</span>175 <span style=''>                                  prl: List[PhysicalResources],
+</span>176 <span style=''>                                  hrl: List[HumanResources],
+</span>177 <span style=''>                                  start: Int,
+</span>178 <span style=''>                                  duration: Int,
+</span>179 <span style=''>                                  state: ScheduleState
+</span>180 <span style=''>                                ): Option[(List[PhysicalResources], List[HumanResources])] =
+</span>181 <span style=''>
+</span>182 <span style=''>      </span><span style='background: #AEF1AE'>@tailrec
+</span>183 <span style=''></span><span style='background: #AEF1AE'>      def assign</span><span style=''>(
+</span>184 <span style=''>                  remaining: List[String],
+</span>185 <span style=''>                  usedPRs: List[PhysicalResources],
+</span>186 <span style=''>                  usedHRs: List[HumanResources],
+</span>187 <span style=''>                  usedHumanIds: Set[String]
+</span>188 <span style=''>                ): Option[(List[PhysicalResources], List[HumanResources])] = remaining match
+</span>189 <span style=''>
+</span>190 <span style=''>        // All resources successfully allocated
+</span>191 <span style=''>        case Nil </span><span style='background: #AEF1AE'>=&gt; Some((usedPRs, usedHRs))</span><span style=''>
+</span>192 <span style=''>
+</span>193 <span style=''>        case resType :: tail =&gt;
+</span>194 <span style=''>          // Try to find an available physical resource of the correct type
+</span>195 <span style=''>          </span><span style='background: #AEF1AE'>val availablePR = prl
+</span>196 <span style=''></span><span style='background: #AEF1AE'>            .filterNot(pr =&gt; usedPRs.exists(_.id == pr.id)) //Hasnt been used
+</span>197 <span style=''></span><span style='background: #AEF1AE'>            .filter(_.tipo.to == resType) //Matches the required type
+</span>198 <span style=''></span><span style='background: #AEF1AE'>            .filter(pr =&gt; isResourceFree(pr.id.to, start, duration, state))
+</span>199 <span style=''></span><span style='background: #AEF1AE'>
+</span>200 <span style=''></span><span style='background: #AEF1AE'>          availablePR.headOption match
+</span>201 <span style=''></span><span style='background: #AEF1AE'>            case None =&gt; None // Cannot find suitable physical resource
+</span>202 <span style=''></span><span style='background: #AEF1AE'>            case Some(pr) =&gt;
+</span>203 <span style=''></span><span style='background: #AEF1AE'>              // Try to find a compatible human resource for that physical resource
+</span>204 <span style=''></span><span style='background: #AEF1AE'>              val availableHR = hrl
+</span>205 <span style=''></span><span style='background: #AEF1AE'>                .filter(hr =&gt; hr.tipo.exists(_.to == resType)) // Can operate this type
+</span>206 <span style=''></span><span style='background: #AEF1AE'>                .filterNot(hr =&gt; usedHumanIds.contains(hr.id.to)) // Is not used
+</span>207 <span style=''></span><span style='background: #AEF1AE'>                .filter(hr =&gt; isResourceFree(hr.id.to, start, duration, state)) // is available at that time
+</span>208 <span style=''></span><span style='background: #AEF1AE'>                .sortBy(hr =&gt; hr.tipo.map(_.to).distinct.size)
+</span>209 <span style=''></span><span style='background: #AEF1AE'>
+</span>210 <span style=''></span><span style='background: #AEF1AE'>              availableHR.headOption match
+</span>211 <span style=''></span><span style='background: #AEF1AE'>                case Some(hr) =&gt;
+</span>212 <span style=''></span><span style='background: #AEF1AE'>                  // Assign PR and HR, and continue with remaining resources
+</span>213 <span style=''></span><span style='background: #AEF1AE'>                  assign(tail, pr :: usedPRs, hr :: usedHRs, usedHumanIds + hr.id.to)
+</span>214 <span style=''></span><span style='background: #AEF1AE'>                case None =&gt; None</span><span style=''>
+</span>215 <span style=''>
+</span>216 <span style=''>      </span><span style='background: #AEF1AE'>assign(resources, Nil, Nil, Set.empty)</span><span style=''>
+</span>217 <span style=''>
+</span>218 <span style=''>    // Once allocated, create the TaskSchedule and update human load
+</span>219 <span style=''>    </span><span style='background: #AEF1AE'>for {
+</span>220 <span style=''></span><span style='background: #AEF1AE'>      (allocatedPRs, allocatedHRs) &lt;-
+</span>221 <span style=''></span><span style='background: #AEF1AE'>        allocateResourcesForTask(resourceTypes, prl, hrl, start, task.duration.to, state)
+</span>222 <span style=''></span><span style='background: #AEF1AE'>          .fold(Left(DomainError.ImpossibleSchedule))(Right(_))
+</span>223 <span style=''></span><span style='background: #AEF1AE'>
+</span>224 <span style=''></span><span style='background: #AEF1AE'>      ts &lt;- TaskSchedule.from(orderId, unitNumber, task.id.to, start, start + task.duration.to, allocatedPRs, allocatedHRs)
+</span>225 <span style=''></span><span style='background: #AEF1AE'>        .left.map(_ =&gt; DomainError.ImpossibleSchedule)
+</span>226 <span style=''></span><span style='background: #AEF1AE'>
+</span>227 <span style=''></span><span style='background: #AEF1AE'>    } yield
+</span>228 <span style=''></span><span style='background: #AEF1AE'>      // Update human workload counter for tracking balancing or stats
+</span>229 <span style=''></span><span style='background: #AEF1AE'>      val updatedLoad = allocatedHRs.foldLeft(state.humanLoad) { (load, hr) =&gt;
+</span>230 <span style=''></span><span style='background: #AEF1AE'>        load.updatedWith(hr.id.to)(_.map(_ + 1).orElse(Some(1)))
+</span>231 <span style=''></span><span style='background: #AEF1AE'>      }
+</span>232 <span style=''></span><span style='background: #AEF1AE'>      (ts, updatedLoad)</span><span style=''>
+</span>233 <span style=''>
+</span>234 <span style=''>  // Checks whether a given resource (by ID) is free during the time interval [start, start + duration)
+</span>235 <span style=''>  </span><span style='background: #AEF1AE'>def isResourceFree</span><span style=''>(
+</span>236 <span style=''>                      resourceId: String,
+</span>237 <span style=''>                      start: Int,
+</span>238 <span style=''>                      duration: Int,
+</span>239 <span style=''>                      state: ScheduleState
+</span>240 <span style=''>                    ): Boolean =
+</span>241 <span style=''>    val end = start + duration
+</span>242 <span style=''>    !</span><span style='background: #AEF1AE'>state.resourceTimeline.exists { case (_, ts) =&gt;
+</span>243 <span style=''></span><span style='background: #AEF1AE'>      val overlap = ts.start &lt; end &amp;&amp; start &lt; ts.end
+</span>244 <span style=''></span><span style='background: #AEF1AE'>      val involved = ts.hrl.exists(_.id.to == resourceId) || ts.prl.exists(_.id.to == resourceId)
+</span>245 <span style=''></span><span style='background: #AEF1AE'>      overlap &amp;&amp; involved
+</span>246 <span style=''></span><span style='background: #AEF1AE'>    }</span><span style=''>
+</span></pre>
+          </div>
+          <div class="tab-pane" id="statementlist">
+            <table cellspacing="0" cellpadding="0" class="table statementlist">
+      <tr>
+        <th>Line</th>
+        <th>Stmt Id</th>
+        <th>Pos</th>
+        <th>Tree</th>
+        <th>Symbol</th>
+        <th>Tests</th>
+        <th>Code</th>
+      </tr><tr>
+        <td>
+          33
+        </td>
+        <td>
+          64
+        </td>
+        <td>
+          1385
+          -
+          1401
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          scheduleMS03
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def scheduleMS03
+        </td>
+      </tr><tr>
+        <td>
+          42
+        </td>
+        <td>
+          209
+        </td>
+        <td>
+          1751
+          -
+          1765
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          p.idProduct.to
+        </td>
+      </tr><tr>
+        <td>
+          42
+        </td>
+        <td>
+          445
+        </td>
+        <td>
+          1751
+          -
+          1770
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          -&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          p.idProduct.to -&gt; p
+        </td>
+      </tr><tr>
+        <td>
+          42
+        </td>
+        <td>
+          49
+        </td>
+        <td>
+          1739
+          -
+          1771
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pl.map(p =&gt; p.idProduct.to -&gt; p)
+        </td>
+      </tr><tr>
+        <td>
+          42
+        </td>
+        <td>
+          288
+        </td>
+        <td>
+          1739
+          -
+          1777
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          toMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pl.map(p =&gt; p.idProduct.to -&gt; p).toMap
+        </td>
+      </tr><tr>
+        <td>
+          43
+        </td>
+        <td>
+          86
+        </td>
+        <td>
+          1797
+          -
+          1828
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          toMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          tl.map(t =&gt; t.id.to -&gt; t).toMap
+        </td>
+      </tr><tr>
+        <td>
+          43
+        </td>
+        <td>
+          247
+        </td>
+        <td>
+          1809
+          -
+          1821
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          -&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          t.id.to -&gt; t
+        </td>
+      </tr><tr>
+        <td>
+          43
+        </td>
+        <td>
+          1
+        </td>
+        <td>
+          1809
+          -
+          1816
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          t.id.to
+        </td>
+      </tr><tr>
+        <td>
+          43
+        </td>
+        <td>
+          497
+        </td>
+        <td>
+          1797
+          -
+          1822
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          tl.map(t =&gt; t.id.to -&gt; t)
+        </td>
+      </tr><tr>
+        <td>
+          48
+        </td>
+        <td>
+          407
+        </td>
+        <td>
+          2030
+          -
+          2485
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ol.flatMap { order =&gt;\r\n      val product = productMap(order.product.idProduct.to)\r\n      (1 to order.quantity.to).toList.flatMap { unit =&gt;\r\n        product.taskList.zipWithIndex.map { case (taskRef, idx) =&gt;\r\n          // First task gets dependencies = 0(ready immediately); others get 1(wait for their predecessor).\r\n          TaskInstance(order.idOrder.to, unit, taskMap(taskRef.id.to), idx, if idx == 0 then 0 else 1, product)\r\n        }\r\n      }\r\n    }
+        </td>
+      </tr><tr>
+        <td>
+          49
+        </td>
+        <td>
+          280
+        </td>
+        <td>
+          2073
+          -
+          2111
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          productMap(order.product.idProduct.to)
+        </td>
+      </tr><tr>
+        <td>
+          49
+        </td>
+        <td>
+          76
+        </td>
+        <td>
+          2084
+          -
+          2110
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          order.product.idProduct.to
+        </td>
+      </tr><tr>
+        <td>
+          50
+        </td>
+        <td>
+          594
+        </td>
+        <td>
+          2120
+          -
+          2121
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          intWrapper
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          1
+        </td>
+      </tr><tr>
+        <td>
+          50
+        </td>
+        <td>
+          483
+        </td>
+        <td>
+          2125
+          -
+          2142
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          order.quantity.to
+        </td>
+      </tr><tr>
+        <td>
+          50
+        </td>
+        <td>
+          447
+        </td>
+        <td>
+          2119
+          -
+          2478
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (1 to order.quantity.to).toList.flatMap { unit =&gt;\r\n        product.taskList.zipWithIndex.map { case (taskRef, idx) =&gt;\r\n          // First task gets dependencies = 0(ready immediately); others get 1(wait for their predecessor).\r\n          TaskInstance(order.idOrder.to, unit, taskMap(taskRef.id.to), idx, if idx == 0 then 0 else 1, product)\r\n        }\r\n      }
+        </td>
+      </tr><tr>
+        <td>
+          50
+        </td>
+        <td>
+          196
+        </td>
+        <td>
+          2120
+          -
+          2142
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          1 to order.quantity.to
+        </td>
+      </tr><tr>
+        <td>
+          50
+        </td>
+        <td>
+          270
+        </td>
+        <td>
+          2119
+          -
+          2150
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          toList
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (1 to order.quantity.to).toList
+        </td>
+      </tr><tr>
+        <td>
+          51
+        </td>
+        <td>
+          487
+        </td>
+        <td>
+          2234
+          -
+          2458
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n          // First task gets dependencies = 0(ready immediately); others get 1(wait for their predecessor).\r\n          TaskInstance(order.idOrder.to, unit, taskMap(taskRef.id.to), idx, if idx == 0 then 0 else 1, product)
+        </td>
+      </tr><tr>
+        <td>
+          51
+        </td>
+        <td>
+          389
+        </td>
+        <td>
+          2178
+          -
+          2207
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          zipWithIndex
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          product.taskList.zipWithIndex
+        </td>
+      </tr><tr>
+        <td>
+          51
+        </td>
+        <td>
+          3
+        </td>
+        <td>
+          2178
+          -
+          2469
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          product.taskList.zipWithIndex.map { case (taskRef, idx) =&gt;\r\n          // First task gets dependencies = 0(ready immediately); others get 1(wait for their predecessor).\r\n          TaskInstance(order.idOrder.to, unit, taskMap(taskRef.id.to), idx, if idx == 0 then 0 else 1, product)\r\n        }
+        </td>
+      </tr><tr>
+        <td>
+          53
+        </td>
+        <td>
+          295
+        </td>
+        <td>
+          2370
+          -
+          2386
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          order.idOrder.to
+        </td>
+      </tr><tr>
+        <td>
+          53
+        </td>
+        <td>
+          441
+        </td>
+        <td>
+          2402
+          -
+          2415
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskRef.id.to
+        </td>
+      </tr><tr>
+        <td>
+          53
+        </td>
+        <td>
+          198
+        </td>
+        <td>
+          2440
+          -
+          2441
+        </td>
+        <td>
+          Literal
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          0
+        </td>
+      </tr><tr>
+        <td>
+          53
+        </td>
+        <td>
+          78
+        </td>
+        <td>
+          2394
+          -
+          2416
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskMap(taskRef.id.to)
+        </td>
+      </tr><tr>
+        <td>
+          53
+        </td>
+        <td>
+          583
+        </td>
+        <td>
+          2447
+          -
+          2448
+        </td>
+        <td>
+          Literal
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          1
+        </td>
+      </tr><tr>
+        <td>
+          61
+        </td>
+        <td>
+          271
+        </td>
+        <td>
+          2693
+          -
+          2732
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          partition
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          allTasks.partition(_.dependencies == 0)
+        </td>
+      </tr><tr>
+        <td>
+          61
+        </td>
+        <td>
+          24
+        </td>
+        <td>
+          2690
+          -
+          2690
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          
+        </td>
+      </tr><tr>
+        <td>
+          62
+        </td>
+        <td>
+          298
+        </td>
+        <td>
+          2776
+          -
+          2779
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Nil
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Nil
+        </td>
+      </tr><tr>
+        <td>
+          62
+        </td>
+        <td>
+          220
+        </td>
+        <td>
+          2792
+          -
+          2795
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Set
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Set
+        </td>
+      </tr><tr>
+        <td>
+          62
+        </td>
+        <td>
+          444
+        </td>
+        <td>
+          2781
+          -
+          2790
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          empty
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Map.empty
+        </td>
+      </tr><tr>
+        <td>
+          62
+        </td>
+        <td>
+          393
+        </td>
+        <td>
+          2771
+          -
+          2774
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Nil
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Nil
+        </td>
+      </tr><tr>
+        <td>
+          62
+        </td>
+        <td>
+          63
+        </td>
+        <td>
+          2781
+          -
+          2784
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Map
+        </td>
+      </tr><tr>
+        <td>
+          62
+        </td>
+        <td>
+          601
+        </td>
+        <td>
+          2792
+          -
+          2801
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          empty
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Set.empty
+        </td>
+      </tr><tr>
+        <td>
+          64
+        </td>
+        <td>
+          236
+        </td>
+        <td>
+          2810
+          -
+          2887
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          scheduleReadyQueue
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduleReadyQueue(Queue.from(initialReady), waiting, initialState, prl, hrl)
+        </td>
+      </tr><tr>
+        <td>
+          64
+        </td>
+        <td>
+          27
+        </td>
+        <td>
+          2829
+          -
+          2853
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Queue.from(initialReady)
+        </td>
+      </tr><tr>
+        <td>
+          65
+        </td>
+        <td>
+          415
+        </td>
+        <td>
+          2900
+          -
+          2944
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          sortBy
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.scheduled.sortBy(ts =&gt; (ts.end, ts.start))
+        </td>
+      </tr><tr>
+        <td>
+          65
+        </td>
+        <td>
+          489
+        </td>
+        <td>
+          2810
+          -
+          2953
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduleReadyQueue(Queue.from(initialReady), waiting, initialState, prl, hrl)\r\n      .map(_.scheduled.sortBy(ts =&gt; (ts.end, ts.start)).reverse)
+        </td>
+      </tr><tr>
+        <td>
+          65
+        </td>
+        <td>
+          177
+        </td>
+        <td>
+          2900
+          -
+          2952
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          reverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.scheduled.sortBy(ts =&gt; (ts.end, ts.start)).reverse
+        </td>
+      </tr><tr>
+        <td>
+          69
+        </td>
+        <td>
+          250
+        </td>
+        <td>
+          3037
+          -
+          3071
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          scheduleReadyQueue
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          @tailrec\r\n  def scheduleReadyQueue
+        </td>
+      </tr><tr>
+        <td>
+          77
+        </td>
+        <td>
+          435
+        </td>
+        <td>
+          3405
+          -
+          3418
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          isEmpty
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ready.isEmpty
+        </td>
+      </tr><tr>
+        <td>
+          79
+        </td>
+        <td>
+          593
+        </td>
+        <td>
+          3493
+          -
+          3505
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right(state)
+        </td>
+      </tr><tr>
+        <td>
+          79
+        </td>
+        <td>
+          222
+        </td>
+        <td>
+          3493
+          -
+          3498
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          82
+        </td>
+        <td>
+          478
+        </td>
+        <td>
+          3608
+          -
+          3621
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          dequeue
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ready.dequeue
+        </td>
+      </tr><tr>
+        <td>
+          82
+        </td>
+        <td>
+          363
+        </td>
+        <td>
+          3591
+          -
+          6940
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          val (ti, tail) = ready.dequeue\r\n\r\n      val resourceTypes: List[String] = ti.task.resourceList.map(_.to)\r\n\r\n      // Check if the task is logically schedulable (i.e. enough matching resources exist)\r\n      val enoughHumans = hrl.lengthCompare(resourceTypes.size) &gt;= 0\r\n      val compatiblePerType = resourceTypes.distinct.forall { resType =&gt;\r\n        val availablePR = prl.count(_.tipo.to == resType)\r\n        val availableHR = hrl.count(_.tipo.exists(_.to == resType))\r\n        availablePR &gt;= resourceTypes.count(_ == resType) &amp;&amp; availableHR &gt;= resourceTypes.count(_ == resType)\r\n      }\r\n\r\n      val canEverBeScheduled = compatiblePerType &amp;&amp; enoughHumans\r\n\r\n      if !canEverBeScheduled then\r\n        // If the task is fundamentally unschedulable, abort with error\r\n        Left(DomainError.ImpossibleSchedule)\r\n      else\r\n        // Determine the earliest time this task can start, based on previous tasks in the product\r\n        val earliestStart = getEarliestStart(ti, state)\r\n\r\n        // Try to schedule the task at the earliest possible time\r\n        // This LazyList tries time = earliestStart, earliestStart + 1, ... until one works\r\n        val scheduledResult = LazyList.from(earliestStart).map { t =&gt;\r\n          // Try to allocate resources and build a TaskSchedule for this start time\r\n          scheduleTaskAtTime(ti.task, ti.orderId, ti.unitNumber, t, state, prl, hrl).map:\r\n            case (ts, updatedLoad) =&gt;\r\n              // Task scheduled successfully: mark it as completed\r\n              val newCompleted = state.completed + ((ti.orderId, ti.unitNumber, ti.task.id.to))\r\n              // Unlock next task in the product if this one is its dependency\r\n              val newlyReady = waiting.filter(w =&gt;\r\n                w.orderId == ti.orderId &amp;&amp;\r\n                  w.unitNumber == ti.unitNumber &amp;&amp;\r\n                  ti.product.taskList.drop(ti.indexInProduct + 1).headOption.exists(_.id == w.task.id) &amp;&amp;\r\n                  newCompleted.contains((w.orderId, w.unitNumber, ti.task.id.to))\r\n              )\r\n\r\n              val remainingWaiting = waiting.filterNot(newlyReady.contains)\r\n\r\n              // Update the schedule state with the new task\r\n              val newState = ScheduleState(ts :: state.scheduled, // Add the task to scheduled list\r\n                (t, ts) :: state.resourceTimeline, // Track resource usage at this time\r\n                updatedLoad, // Update human workload\r\n                newCompleted // Mark task as completed\r\n              )\r\n\r\n              // Return updated state + unlocked tasks\r\n              (newState, newlyReady, remainingWaiting)\r\n          // Take the first time t for which scheduling succeeded\r\n        }.collectFirst { case Right(r) =&gt; r }\r\n\r\n        scheduledResult match\r\n          case Some((newState, unlocked, newWaiting)) =&gt;\r\n            // Task successfully scheduled, so we continue with remaining + newly ready tasks\r\n            scheduleReadyQueue(tail.enqueueAll(unlocked), newWaiting, newState, prl, hrl)\r\n          case None =&gt;\r\n            // Could not schedule task at any tried time because all resources were busy\r\n            // Instead of failing, we re-enqueue the task to retry later\r\n            // This enables parallelism: another task might free up the needed resources\r\n            scheduleReadyQueue(tail.enqueue(ti), waiting, state, prl, hrl)
+        </td>
+      </tr><tr>
+        <td>
+          82
+        </td>
+        <td>
+          239
+        </td>
+        <td>
+          3605
+          -
+          3605
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          
+        </td>
+      </tr><tr>
+        <td>
+          84
+        </td>
+        <td>
+          14
+        </td>
+        <td>
+          3665
+          -
+          3695
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ti.task.resourceList.map(_.to)
+        </td>
+      </tr><tr>
+        <td>
+          84
+        </td>
+        <td>
+          387
+        </td>
+        <td>
+          3690
+          -
+          3694
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.to
+        </td>
+      </tr><tr>
+        <td>
+          87
+        </td>
+        <td>
+          169
+        </td>
+        <td>
+          3816
+          -
+          3853
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          lengthCompare
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hrl.lengthCompare(resourceTypes.size)
+        </td>
+      </tr><tr>
+        <td>
+          87
+        </td>
+        <td>
+          55
+        </td>
+        <td>
+          3834
+          -
+          3852
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          size
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          resourceTypes.size
+        </td>
+      </tr><tr>
+        <td>
+          88
+        </td>
+        <td>
+          437
+        </td>
+        <td>
+          3890
+          -
+          4179
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          forall
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          resourceTypes.distinct.forall { resType =&gt;\r\n        val availablePR = prl.count(_.tipo.to == resType)\r\n        val availableHR = hrl.count(_.tipo.exists(_.to == resType))\r\n        availablePR &gt;= resourceTypes.count(_ == resType) &amp;&amp; availableHR &gt;= resourceTypes.count(_ == resType)\r\n      }
+        </td>
+      </tr><tr>
+        <td>
+          88
+        </td>
+        <td>
+          224
+        </td>
+        <td>
+          3890
+          -
+          3912
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          distinct
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          resourceTypes.distinct
+        </td>
+      </tr><tr>
+        <td>
+          89
+        </td>
+        <td>
+          582
+        </td>
+        <td>
+          3960
+          -
+          3991
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          count
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prl.count(_.tipo.to == resType)
+        </td>
+      </tr><tr>
+        <td>
+          89
+        </td>
+        <td>
+          357
+        </td>
+        <td>
+          3970
+          -
+          3979
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.tipo.to
+        </td>
+      </tr><tr>
+        <td>
+          90
+        </td>
+        <td>
+          17
+        </td>
+        <td>
+          4029
+          -
+          4059
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.tipo.exists(_.to == resType)
+        </td>
+      </tr><tr>
+        <td>
+          90
+        </td>
+        <td>
+          235
+        </td>
+        <td>
+          4019
+          -
+          4060
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          count
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hrl.count(_.tipo.exists(_.to == resType))
+        </td>
+      </tr><tr>
+        <td>
+          90
+        </td>
+        <td>
+          392
+        </td>
+        <td>
+          4043
+          -
+          4047
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.to
+        </td>
+      </tr><tr>
+        <td>
+          91
+        </td>
+        <td>
+          61
+        </td>
+        <td>
+          4137
+          -
+          4170
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          count
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          resourceTypes.count(_ == resType)
+        </td>
+      </tr><tr>
+        <td>
+          91
+        </td>
+        <td>
+          161
+        </td>
+        <td>
+          4085
+          -
+          4118
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          count
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          resourceTypes.count(_ == resType)
+        </td>
+      </tr><tr>
+        <td>
+          98
+        </td>
+        <td>
+          427
+        </td>
+        <td>
+          4367
+          -
+          4371
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          98
+        </td>
+        <td>
+          229
+        </td>
+        <td>
+          4367
+          -
+          4403
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left(DomainError.ImpossibleSchedule)
+        </td>
+      </tr><tr>
+        <td>
+          101
+        </td>
+        <td>
+          585
+        </td>
+        <td>
+          4545
+          -
+          4572
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          getEarliestStart
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          getEarliestStart(ti, state)
+        </td>
+      </tr><tr>
+        <td>
+          101
+        </td>
+        <td>
+          596
+        </td>
+        <td>
+          4525
+          -
+          6940
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          val earliestStart = getEarliestStart(ti, state)\r\n\r\n        // Try to schedule the task at the earliest possible time\r\n        // This LazyList tries time = earliestStart, earliestStart + 1, ... until one works\r\n        val scheduledResult = LazyList.from(earliestStart).map { t =&gt;\r\n          // Try to allocate resources and build a TaskSchedule for this start time\r\n          scheduleTaskAtTime(ti.task, ti.orderId, ti.unitNumber, t, state, prl, hrl).map:\r\n            case (ts, updatedLoad) =&gt;\r\n              // Task scheduled successfully: mark it as completed\r\n              val newCompleted = state.completed + ((ti.orderId, ti.unitNumber, ti.task.id.to))\r\n              // Unlock next task in the product if this one is its dependency\r\n              val newlyReady = waiting.filter(w =&gt;\r\n                w.orderId == ti.orderId &amp;&amp;\r\n                  w.unitNumber == ti.unitNumber &amp;&amp;\r\n                  ti.product.taskList.drop(ti.indexInProduct + 1).headOption.exists(_.id == w.task.id) &amp;&amp;\r\n                  newCompleted.contains((w.orderId, w.unitNumber, ti.task.id.to))\r\n              )\r\n\r\n              val remainingWaiting = waiting.filterNot(newlyReady.contains)\r\n\r\n              // Update the schedule state with the new task\r\n              val newState = ScheduleState(ts :: state.scheduled, // Add the task to scheduled list\r\n                (t, ts) :: state.resourceTimeline, // Track resource usage at this time\r\n                updatedLoad, // Update human workload\r\n                newCompleted // Mark task as completed\r\n              )\r\n\r\n              // Return updated state + unlocked tasks\r\n              (newState, newlyReady, remainingWaiting)\r\n          // Take the first time t for which scheduling succeeded\r\n        }.collectFirst { case Right(r) =&gt; r }\r\n\r\n        scheduledResult match\r\n          case Some((newState, unlocked, newWaiting)) =&gt;\r\n            // Task successfully scheduled, so we continue with remaining + newly ready tasks\r\n            scheduleReadyQueue(tail.enqueueAll(unlocked), newWaiting, newState, prl, hrl)\r\n          case None =&gt;\r\n            // Could not schedule task at any tried time because all resources were busy\r\n            // Instead of failing, we re-enqueue the task to retry later\r\n            // This enables parallelism: another task might free up the needed resources\r\n            scheduleReadyQueue(tail.enqueue(ti), waiting, state, prl, hrl)
+        </td>
+      </tr><tr>
+        <td>
+          105
+        </td>
+        <td>
+          421
+        </td>
+        <td>
+          4766
+          -
+          4774
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          LazyList
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          LazyList
+        </td>
+      </tr><tr>
+        <td>
+          105
+        </td>
+        <td>
+          262
+        </td>
+        <td>
+          4766
+          -
+          6273
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          LazyList.from(earliestStart).map { t =&gt;\r\n          // Try to allocate resources and build a TaskSchedule for this start time\r\n          scheduleTaskAtTime(ti.task, ti.orderId, ti.unitNumber, t, state, prl, hrl).map:\r\n            case (ts, updatedLoad) =&gt;\r\n              // Task scheduled successfully: mark it as completed\r\n              val newCompleted = state.completed + ((ti.orderId, ti.unitNumber, ti.task.id.to))\r\n              // Unlock next task in the product if this one is its dependency\r\n              val newlyReady = waiting.filter(w =&gt;\r\n                w.orderId == ti.orderId &amp;&amp;\r\n                  w.unitNumber == ti.unitNumber &amp;&amp;\r\n                  ti.product.taskList.drop(ti.indexInProduct + 1).headOption.exists(_.id == w.task.id) &amp;&amp;\r\n                  newCompleted.contains((w.orderId, w.unitNumber, ti.task.id.to))\r\n              )\r\n\r\n              val remainingWaiting = waiting.filterNot(newlyReady.contains)\r\n\r\n              // Update the schedule state with the new task\r\n              val newState = ScheduleState(ts :: state.scheduled, // Add the task to scheduled list\r\n                (t, ts) :: state.resourceTimeline, // Track resource usage at this time\r\n                updatedLoad, // Update human workload\r\n                newCompleted // Mark task as completed\r\n              )\r\n\r\n              // Return updated state + unlocked tasks\r\n              (newState, newlyReady, remainingWaiting)\r\n          // Take the first time t for which scheduling succeeded\r\n        }
+        </td>
+      </tr><tr>
+        <td>
+          105
+        </td>
+        <td>
+          18
+        </td>
+        <td>
+          4766
+          -
+          4794
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          LazyList.from(earliestStart)
+        </td>
+      </tr><tr>
+        <td>
+          107
+        </td>
+        <td>
+          53
+        </td>
+        <td>
+          4902
+          -
+          4976
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          scheduleTaskAtTime
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduleTaskAtTime(ti.task, ti.orderId, ti.unitNumber, t, state, prl, hrl)
+        </td>
+      </tr><tr>
+        <td>
+          108
+        </td>
+        <td>
+          164
+        </td>
+        <td>
+          4902
+          -
+          6195
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduleTaskAtTime(ti.task, ti.orderId, ti.unitNumber, t, state, prl, hrl).map:\r\n            case (ts, updatedLoad) =&gt;\r\n              // Task scheduled successfully: mark it as completed\r\n              val newCompleted = state.completed + ((ti.orderId, ti.unitNumber, ti.task.id.to))\r\n              // Unlock next task in the product if this one is its dependency\r\n              val newlyReady = waiting.filter(w =&gt;\r\n                w.orderId == ti.orderId &amp;&amp;\r\n                  w.unitNumber == ti.unitNumber &amp;&amp;\r\n                  ti.product.taskList.drop(ti.indexInProduct + 1).headOption.exists(_.id == w.task.id) &amp;&amp;\r\n                  newCompleted.contains((w.orderId, w.unitNumber, ti.task.id.to))\r\n              )\r\n\r\n              val remainingWaiting = waiting.filterNot(newlyReady.contains)\r\n\r\n              // Update the schedule state with the new task\r\n              val newState = ScheduleState(ts :: state.scheduled, // Add the task to scheduled list\r\n                (t, ts) :: state.resourceTimeline, // Track resource usage at this time\r\n                updatedLoad, // Update human workload\r\n                newCompleted // Mark task as completed\r\n              )\r\n\r\n              // Return updated state + unlocked tasks\r\n              (newState, newlyReady, remainingWaiting)
+        </td>
+      </tr><tr>
+        <td>
+          110
+        </td>
+        <td>
+          458
+        </td>
+        <td>
+          5123
+          -
+          5184
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          +
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          state.completed + ((ti.orderId, ti.unitNumber, ti.task.id.to)
+        </td>
+      </tr><tr>
+        <td>
+          110
+        </td>
+        <td>
+          362
+        </td>
+        <td>
+          5104
+          -
+          6195
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          val newCompleted = state.completed + ((ti.orderId, ti.unitNumber, ti.task.id.to))\r\n              // Unlock next task in the product if this one is its dependency\r\n              val newlyReady = waiting.filter(w =&gt;\r\n                w.orderId == ti.orderId &amp;&amp;\r\n                  w.unitNumber == ti.unitNumber &amp;&amp;\r\n                  ti.product.taskList.drop(ti.indexInProduct + 1).headOption.exists(_.id == w.task.id) &amp;&amp;\r\n                  newCompleted.contains((w.orderId, w.unitNumber, ti.task.id.to))\r\n              )\r\n\r\n              val remainingWaiting = waiting.filterNot(newlyReady.contains)\r\n\r\n              // Update the schedule state with the new task\r\n              val newState = ScheduleState(ts :: state.scheduled, // Add the task to scheduled list\r\n                (t, ts) :: state.resourceTimeline, // Track resource usage at this time\r\n                updatedLoad, // Update human workload\r\n                newCompleted // Mark task as completed\r\n              )\r\n\r\n              // Return updated state + unlocked tasks\r\n              (newState, newlyReady, remainingWaiting)
+        </td>
+      </tr><tr>
+        <td>
+          110
+        </td>
+        <td>
+          230
+        </td>
+        <td>
+          5170
+          -
+          5183
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ti.task.id.to
+        </td>
+      </tr><tr>
+        <td>
+          112
+        </td>
+        <td>
+          608
+        </td>
+        <td>
+          5298
+          -
+          5620
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          filter
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          waiting.filter(w =&gt;\r\n                w.orderId == ti.orderId &amp;&amp;\r\n                  w.unitNumber == ti.unitNumber &amp;&amp;\r\n                  ti.product.taskList.drop(ti.indexInProduct + 1).headOption.exists(_.id == w.task.id) &amp;&amp;\r\n                  newCompleted.contains((w.orderId, w.unitNumber, ti.task.id.to))\r\n              )
+        </td>
+      </tr><tr>
+        <td>
+          115
+        </td>
+        <td>
+          369
+        </td>
+        <td>
+          5433
+          -
+          5517
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ti.product.taskList.drop(ti.indexInProduct + 1).headOption.exists(_.id == w.task.id)
+        </td>
+      </tr><tr>
+        <td>
+          115
+        </td>
+        <td>
+          12
+        </td>
+        <td>
+          5433
+          -
+          5491
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          headOption
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ti.product.taskList.drop(ti.indexInProduct + 1).headOption
+        </td>
+      </tr><tr>
+        <td>
+          115
+        </td>
+        <td>
+          248
+        </td>
+        <td>
+          5433
+          -
+          5480
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          drop
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ti.product.taskList.drop(ti.indexInProduct + 1)
+        </td>
+      </tr><tr>
+        <td>
+          116
+        </td>
+        <td>
+          423
+        </td>
+        <td>
+          5540
+          -
+          5603
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          contains
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          newCompleted.contains((w.orderId, w.unitNumber, ti.task.id.to))
+        </td>
+      </tr><tr>
+        <td>
+          116
+        </td>
+        <td>
+          190
+        </td>
+        <td>
+          5588
+          -
+          5601
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ti.task.id.to
+        </td>
+      </tr><tr>
+        <td>
+          119
+        </td>
+        <td>
+          459
+        </td>
+        <td>
+          5679
+          -
+          5698
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          contains
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          newlyReady.contains
+        </td>
+      </tr><tr>
+        <td>
+          119
+        </td>
+        <td>
+          565
+        </td>
+        <td>
+          5661
+          -
+          5699
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          filterNot
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          waiting.filterNot(newlyReady.contains)
+        </td>
+      </tr><tr>
+        <td>
+          122
+        </td>
+        <td>
+          213
+        </td>
+        <td>
+          5808
+          -
+          5829
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          ::
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ts :: state.scheduled
+        </td>
+      </tr><tr>
+        <td>
+          123
+        </td>
+        <td>
+          610
+        </td>
+        <td>
+          5882
+          -
+          5915
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          ::
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (t, ts) :: state.resourceTimeline
+        </td>
+      </tr><tr>
+        <td>
+          131
+        </td>
+        <td>
+          352
+        </td>
+        <td>
+          4766
+          -
+          6309
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          collectFirst
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          LazyList.from(earliestStart).map { t =&gt;\r\n          // Try to allocate resources and build a TaskSchedule for this start time\r\n          scheduleTaskAtTime(ti.task, ti.orderId, ti.unitNumber, t, state, prl, hrl).map:\r\n            case (ts, updatedLoad) =&gt;\r\n              // Task scheduled successfully: mark it as completed\r\n              val newCompleted = state.completed + ((ti.orderId, ti.unitNumber, ti.task.id.to))\r\n              // Unlock next task in the product if this one is its dependency\r\n              val newlyReady = waiting.filter(w =&gt;\r\n                w.orderId == ti.orderId &amp;&amp;\r\n                  w.unitNumber == ti.unitNumber &amp;&amp;\r\n                  ti.product.taskList.drop(ti.indexInProduct + 1).headOption.exists(_.id == w.task.id) &amp;&amp;\r\n                  newCompleted.contains((w.orderId, w.unitNumber, ti.task.id.to))\r\n              )\r\n\r\n              val remainingWaiting = waiting.filterNot(newlyReady.contains)\r\n\r\n              // Update the schedule state with the new task\r\n              val newState = ScheduleState(ts :: state.scheduled, // Add the task to scheduled list\r\n                (t, ts) :: state.resourceTimeline, // Track resource usage at this time\r\n                updatedLoad, // Update human workload\r\n                newCompleted // Mark task as completed\r\n              )\r\n\r\n              // Return updated state + unlocked tasks\r\n              (newState, newlyReady, remainingWaiting)\r\n          // Take the first time t for which scheduling succeeded\r\n        }.collectFirst { case Right(r) =&gt; r }
+        </td>
+      </tr><tr>
+        <td>
+          131
+        </td>
+        <td>
+          249
+        </td>
+        <td>
+          6303
+          -
+          6307
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt; r
+        </td>
+      </tr><tr>
+        <td>
+          134
+        </td>
+        <td>
+          172
+        </td>
+        <td>
+          6398
+          -
+          6586
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n            // Task successfully scheduled, so we continue with remaining + newly ready tasks\r\n            scheduleReadyQueue(tail.enqueueAll(unlocked), newWaiting, newState, prl, hrl)
+        </td>
+      </tr><tr>
+        <td>
+          136
+        </td>
+        <td>
+          409
+        </td>
+        <td>
+          6528
+          -
+          6553
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          enqueueAll
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          tail.enqueueAll(unlocked)
+        </td>
+      </tr><tr>
+        <td>
+          136
+        </td>
+        <td>
+          16
+        </td>
+        <td>
+          6509
+          -
+          6586
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          scheduleReadyQueue
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduleReadyQueue(tail.enqueueAll(unlocked), newWaiting, newState, prl, hrl)
+        </td>
+      </tr><tr>
+        <td>
+          137
+        </td>
+        <td>
+          215
+        </td>
+        <td>
+          6608
+          -
+          6940
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #F0ADAD">
+          =&gt;\r\n            // Could not schedule task at any tried time because all resources were busy\r\n            // Instead of failing, we re-enqueue the task to retry later\r\n            // This enables parallelism: another task might free up the needed resources\r\n            scheduleReadyQueue(tail.enqueue(ti), waiting, state, prl, hrl)
+        </td>
+      </tr><tr>
+        <td>
+          141
+        </td>
+        <td>
+          566
+        </td>
+        <td>
+          6878
+          -
+          6940
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          scheduleReadyQueue
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #F0ADAD">
+          scheduleReadyQueue(tail.enqueue(ti), waiting, state, prl, hrl)
+        </td>
+      </tr><tr>
+        <td>
+          141
+        </td>
+        <td>
+          428
+        </td>
+        <td>
+          6897
+          -
+          6913
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          enqueue
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #F0ADAD">
+          tail.enqueue(ti)
+        </td>
+      </tr><tr>
+        <td>
+          144
+        </td>
+        <td>
+          545
+        </td>
+        <td>
+          7074
+          -
+          7094
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          getEarliestStart
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def getEarliestStart
+        </td>
+      </tr><tr>
+        <td>
+          145
+        </td>
+        <td>
+          5
+        </td>
+        <td>
+          7178
+          -
+          7179
+        </td>
+        <td>
+          Literal
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          0
+        </td>
+      </tr><tr>
+        <td>
+          147
+        </td>
+        <td>
+          411
+        </td>
+        <td>
+          7197
+          -
+          7244
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ti.product.taskList.lift(ti.indexInProduct - 1)
+        </td>
+      </tr><tr>
+        <td>
+          147
+        </td>
+        <td>
+          189
+        </td>
+        <td>
+          7197
+          -
+          7618
+        </td>
+        <td>
+          Match
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ti.product.taskList.lift(ti.indexInProduct - 1) match\r\n        case Some(prevTask) =&gt;\r\n          // Find the end time of the previous task in the product's sequence for the same unit\r\n          state.scheduled.find(ts =&gt;\r\n            ts.orderID.to == ti.orderId &amp;&amp;\r\n              ts.productNumber == ti.unitNumber &amp;&amp;\r\n              ts.task.to == prevTask.id.to\r\n          ).map(_.end).getOrElse(0)\r\n        case None =&gt; 0
+        </td>
+      </tr><tr>
+        <td>
+          147
+        </td>
+        <td>
+          186
+        </td>
+        <td>
+          7197
+          -
+          7221
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          lift
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ti.product.taskList.lift
+        </td>
+      </tr><tr>
+        <td>
+          148
+        </td>
+        <td>
+          7
+        </td>
+        <td>
+          7280
+          -
+          7594
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n          // Find the end time of the previous task in the product's sequence for the same unit\r\n          state.scheduled.find(ts =&gt;\r\n            ts.orderID.to == ti.orderId &amp;&amp;\r\n              ts.productNumber == ti.unitNumber &amp;&amp;\r\n              ts.task.to == prevTask.id.to\r\n          ).map(_.end).getOrElse(0)
+        </td>
+      </tr><tr>
+        <td>
+          150
+        </td>
+        <td>
+          200
+        </td>
+        <td>
+          7391
+          -
+          7570
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          find
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          state.scheduled.find(ts =&gt;\r\n            ts.orderID.to == ti.orderId &amp;&amp;\r\n              ts.productNumber == ti.unitNumber &amp;&amp;\r\n              ts.task.to == prevTask.id.to\r\n          )
+        </td>
+      </tr><tr>
+        <td>
+          151
+        </td>
+        <td>
+          609
+        </td>
+        <td>
+          7431
+          -
+          7444
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ts.orderID.to
+        </td>
+      </tr><tr>
+        <td>
+          153
+        </td>
+        <td>
+          140
+        </td>
+        <td>
+          7543
+          -
+          7557
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prevTask.id.to
+        </td>
+      </tr><tr>
+        <td>
+          153
+        </td>
+        <td>
+          353
+        </td>
+        <td>
+          7529
+          -
+          7539
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ts.task.to
+        </td>
+      </tr><tr>
+        <td>
+          154
+        </td>
+        <td>
+          558
+        </td>
+        <td>
+          7391
+          -
+          7594
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          getOrElse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          state.scheduled.find(ts =&gt;\r\n            ts.orderID.to == ti.orderId &amp;&amp;\r\n              ts.productNumber == ti.unitNumber &amp;&amp;\r\n              ts.task.to == prevTask.id.to\r\n          ).map(_.end).getOrElse(0)
+        </td>
+      </tr><tr>
+        <td>
+          154
+        </td>
+        <td>
+          429
+        </td>
+        <td>
+          7391
+          -
+          7581
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          state.scheduled.find(ts =&gt;\r\n            ts.orderID.to == ti.orderId &amp;&amp;\r\n              ts.productNumber == ti.unitNumber &amp;&amp;\r\n              ts.task.to == prevTask.id.to\r\n          ).map(_.end)
+        </td>
+      </tr><tr>
+        <td>
+          155
+        </td>
+        <td>
+          397
+        </td>
+        <td>
+          7614
+          -
+          7618
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #F0ADAD">
+          =&gt; 0
+        </td>
+      </tr><tr>
+        <td>
+          159
+        </td>
+        <td>
+          174
+        </td>
+        <td>
+          7760
+          -
+          7782
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          scheduleTaskAtTime
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def scheduleTaskAtTime
+        </td>
+      </tr><tr>
+        <td>
+          169
+        </td>
+        <td>
+          465
+        </td>
+        <td>
+          8221
+          -
+          8248
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          task.resourceList.map(_.to)
+        </td>
+      </tr><tr>
+        <td>
+          169
+        </td>
+        <td>
+          203
+        </td>
+        <td>
+          8243
+          -
+          8247
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.to
+        </td>
+      </tr><tr>
+        <td>
+          173
+        </td>
+        <td>
+          425
+        </td>
+        <td>
+          8444
+          -
+          8472
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          allocateResourcesForTask
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def allocateResourcesForTask
+        </td>
+      </tr><tr>
+        <td>
+          183
+        </td>
+        <td>
+          337
+        </td>
+        <td>
+          8917
+          -
+          8943
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          assign
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          @tailrec\r\n      def assign
+        </td>
+      </tr><tr>
+        <td>
+          191
+        </td>
+        <td>
+          611
+        </td>
+        <td>
+          9300
+          -
+          9327
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt; Some((usedPRs, usedHRs))
+        </td>
+      </tr><tr>
+        <td>
+          195
+        </td>
+        <td>
+          576
+        </td>
+        <td>
+          9451
+          -
+          10591
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          val availablePR = prl\r\n            .filterNot(pr =&gt; usedPRs.exists(_.id == pr.id)) //Hasnt been used\r\n            .filter(_.tipo.to == resType) //Matches the required type\r\n            .filter(pr =&gt; isResourceFree(pr.id.to, start, duration, state))\r\n\r\n          availablePR.headOption match\r\n            case None =&gt; None // Cannot find suitable physical resource\r\n            case Some(pr) =&gt;\r\n              // Try to find a compatible human resource for that physical resource\r\n              val availableHR = hrl\r\n                .filter(hr =&gt; hr.tipo.exists(_.to == resType)) // Can operate this type\r\n                .filterNot(hr =&gt; usedHumanIds.contains(hr.id.to)) // Is not used\r\n                .filter(hr =&gt; isResourceFree(hr.id.to, start, duration, state)) // is available at that time\r\n                .sortBy(hr =&gt; hr.tipo.map(_.to).distinct.size)\r\n\r\n              availableHR.headOption match\r\n                case Some(hr) =&gt;\r\n                  // Assign PR and HR, and continue with remaining resources\r\n                  assign(tail, pr :: usedPRs, hr :: usedHRs, usedHumanIds + hr.id.to)\r\n                case None =&gt; None
+        </td>
+      </tr><tr>
+        <td>
+          196
+        </td>
+        <td>
+          40
+        </td>
+        <td>
+          9469
+          -
+          9533
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          filterNot
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prl\r\n            .filterNot(pr =&gt; usedPRs.exists(_.id == pr.id))
+        </td>
+      </tr><tr>
+        <td>
+          196
+        </td>
+        <td>
+          417
+        </td>
+        <td>
+          9503
+          -
+          9532
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          usedPRs.exists(_.id == pr.id)
+        </td>
+      </tr><tr>
+        <td>
+          197
+        </td>
+        <td>
+          191
+        </td>
+        <td>
+          9573
+          -
+          9582
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.tipo.to
+        </td>
+      </tr><tr>
+        <td>
+          197
+        </td>
+        <td>
+          149
+        </td>
+        <td>
+          9469
+          -
+          9594
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          filter
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prl\r\n            .filterNot(pr =&gt; usedPRs.exists(_.id == pr.id)) //Hasnt been used\r\n            .filter(_.tipo.to == resType)
+        </td>
+      </tr><tr>
+        <td>
+          198
+        </td>
+        <td>
+          577
+        </td>
+        <td>
+          9650
+          -
+          9698
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          isResourceFree
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          isResourceFree(pr.id.to, start, duration, state)
+        </td>
+      </tr><tr>
+        <td>
+          198
+        </td>
+        <td>
+          382
+        </td>
+        <td>
+          9469
+          -
+          9699
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          filter
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prl\r\n            .filterNot(pr =&gt; usedPRs.exists(_.id == pr.id)) //Hasnt been used\r\n            .filter(_.tipo.to == resType) //Matches the required type\r\n            .filter(pr =&gt; isResourceFree(pr.id.to, start, duration, state))
+        </td>
+      </tr><tr>
+        <td>
+          198
+        </td>
+        <td>
+          345
+        </td>
+        <td>
+          9665
+          -
+          9673
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr.id.to
+        </td>
+      </tr><tr>
+        <td>
+          200
+        </td>
+        <td>
+          231
+        </td>
+        <td>
+          9713
+          -
+          9735
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          headOption
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          availablePR.headOption
+        </td>
+      </tr><tr>
+        <td>
+          201
+        </td>
+        <td>
+          604
+        </td>
+        <td>
+          9765
+          -
+          9772
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt; None
+        </td>
+      </tr><tr>
+        <td>
+          204
+        </td>
+        <td>
+          166
+        </td>
+        <td>
+          9945
+          -
+          10591
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          val availableHR = hrl\r\n                .filter(hr =&gt; hr.tipo.exists(_.to == resType)) // Can operate this type\r\n                .filterNot(hr =&gt; usedHumanIds.contains(hr.id.to)) // Is not used\r\n                .filter(hr =&gt; isResourceFree(hr.id.to, start, duration, state)) // is available at that time\r\n                .sortBy(hr =&gt; hr.tipo.map(_.to).distinct.size)\r\n\r\n              availableHR.headOption match\r\n                case Some(hr) =&gt;\r\n                  // Assign PR and HR, and continue with remaining resources\r\n                  assign(tail, pr :: usedPRs, hr :: usedHRs, usedHumanIds + hr.id.to)\r\n                case None =&gt; None
+        </td>
+      </tr><tr>
+        <td>
+          204
+        </td>
+        <td>
+          384
+        </td>
+        <td>
+          9963
+          -
+          10311
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          sortBy
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hrl\r\n                .filter(hr =&gt; hr.tipo.exists(_.to == resType)) // Can operate this type\r\n                .filterNot(hr =&gt; usedHumanIds.contains(hr.id.to)) // Is not used\r\n                .filter(hr =&gt; isResourceFree(hr.id.to, start, duration, state)) // is available at that time\r\n                .sortBy(hr =&gt; hr.tipo.map(_.to).distinct.size)
+        </td>
+      </tr><tr>
+        <td>
+          205
+        </td>
+        <td>
+          559
+        </td>
+        <td>
+          10013
+          -
+          10017
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.to
+        </td>
+      </tr><tr>
+        <td>
+          205
+        </td>
+        <td>
+          418
+        </td>
+        <td>
+          9963
+          -
+          10030
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          filter
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hrl\r\n                .filter(hr =&gt; hr.tipo.exists(_.to == resType))
+        </td>
+      </tr><tr>
+        <td>
+          205
+        </td>
+        <td>
+          180
+        </td>
+        <td>
+          9998
+          -
+          10029
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr.tipo.exists(_.to == resType)
+        </td>
+      </tr><tr>
+        <td>
+          206
+        </td>
+        <td>
+          29
+        </td>
+        <td>
+          9963
+          -
+          10122
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          filterNot
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hrl\r\n                .filter(hr =&gt; hr.tipo.exists(_.to == resType)) // Can operate this type\r\n                .filterNot(hr =&gt; usedHumanIds.contains(hr.id.to))
+        </td>
+      </tr><tr>
+        <td>
+          206
+        </td>
+        <td>
+          201
+        </td>
+        <td>
+          10112
+          -
+          10120
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr.id.to
+        </td>
+      </tr><tr>
+        <td>
+          206
+        </td>
+        <td>
+          332
+        </td>
+        <td>
+          10090
+          -
+          10121
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          contains
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          usedHumanIds.contains(hr.id.to)
+        </td>
+      </tr><tr>
+        <td>
+          207
+        </td>
+        <td>
+          138
+        </td>
+        <td>
+          9963
+          -
+          10218
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          filter
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hrl\r\n                .filter(hr =&gt; hr.tipo.exists(_.to == resType)) // Can operate this type\r\n                .filterNot(hr =&gt; usedHumanIds.contains(hr.id.to)) // Is not used\r\n                .filter(hr =&gt; isResourceFree(hr.id.to, start, duration, state))
+        </td>
+      </tr><tr>
+        <td>
+          207
+        </td>
+        <td>
+          605
+        </td>
+        <td>
+          10169
+          -
+          10217
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          isResourceFree
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          isResourceFree(hr.id.to, start, duration, state)
+        </td>
+      </tr><tr>
+        <td>
+          207
+        </td>
+        <td>
+          374
+        </td>
+        <td>
+          10184
+          -
+          10192
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr.id.to
+        </td>
+      </tr><tr>
+        <td>
+          208
+        </td>
+        <td>
+          396
+        </td>
+        <td>
+          10279
+          -
+          10305
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          distinct
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr.tipo.map(_.to).distinct
+        </td>
+      </tr><tr>
+        <td>
+          208
+        </td>
+        <td>
+          19
+        </td>
+        <td>
+          10291
+          -
+          10295
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.to
+        </td>
+      </tr><tr>
+        <td>
+          208
+        </td>
+        <td>
+          141
+        </td>
+        <td>
+          10279
+          -
+          10296
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr.tipo.map(_.to)
+        </td>
+      </tr><tr>
+        <td>
+          208
+        </td>
+        <td>
+          170
+        </td>
+        <td>
+          10279
+          -
+          10310
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          size
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr.tipo.map(_.to).distinct.size
+        </td>
+      </tr><tr>
+        <td>
+          210
+        </td>
+        <td>
+          549
+        </td>
+        <td>
+          10329
+          -
+          10351
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          headOption
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          availableHR.headOption
+        </td>
+      </tr><tr>
+        <td>
+          211
+        </td>
+        <td>
+          510
+        </td>
+        <td>
+          10389
+          -
+          10556
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n                  // Assign PR and HR, and continue with remaining resources\r\n                  assign(tail, pr :: usedPRs, hr :: usedHRs, usedHumanIds + hr.id.to)
+        </td>
+      </tr><tr>
+        <td>
+          213
+        </td>
+        <td>
+          588
+        </td>
+        <td>
+          10517
+          -
+          10530
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          ::
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr :: usedHRs
+        </td>
+      </tr><tr>
+        <td>
+          213
+        </td>
+        <td>
+          383
+        </td>
+        <td>
+          10532
+          -
+          10555
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          +
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          usedHumanIds + hr.id.to
+        </td>
+      </tr><tr>
+        <td>
+          213
+        </td>
+        <td>
+          204
+        </td>
+        <td>
+          10502
+          -
+          10515
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          ::
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr :: usedPRs
+        </td>
+      </tr><tr>
+        <td>
+          213
+        </td>
+        <td>
+          126
+        </td>
+        <td>
+          10547
+          -
+          10555
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr.id.to
+        </td>
+      </tr><tr>
+        <td>
+          213
+        </td>
+        <td>
+          335
+        </td>
+        <td>
+          10489
+          -
+          10556
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          assign
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          assign(tail, pr :: usedPRs, hr :: usedHRs, usedHumanIds + hr.id.to)
+        </td>
+      </tr><tr>
+        <td>
+          214
+        </td>
+        <td>
+          399
+        </td>
+        <td>
+          10584
+          -
+          10591
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt; None
+        </td>
+      </tr><tr>
+        <td>
+          216
+        </td>
+        <td>
+          232
+        </td>
+        <td>
+          10601
+          -
+          10639
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          assign
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          assign(resources, Nil, Nil, Set.empty)
+        </td>
+      </tr><tr>
+        <td>
+          216
+        </td>
+        <td>
+          154
+        </td>
+        <td>
+          10629
+          -
+          10632
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Set
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Set
+        </td>
+      </tr><tr>
+        <td>
+          216
+        </td>
+        <td>
+          372
+        </td>
+        <td>
+          10624
+          -
+          10627
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Nil
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Nil
+        </td>
+      </tr><tr>
+        <td>
+          216
+        </td>
+        <td>
+          590
+        </td>
+        <td>
+          10619
+          -
+          10622
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Nil
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Nil
+        </td>
+      </tr><tr>
+        <td>
+          216
+        </td>
+        <td>
+          511
+        </td>
+        <td>
+          10629
+          -
+          10638
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          empty
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Set.empty
+        </td>
+      </tr><tr>
+        <td>
+          219
+        </td>
+        <td>
+          181
+        </td>
+        <td>
+          10717
+          -
+          11367
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for {\r\n      (allocatedPRs, allocatedHRs) &lt;-\r\n        allocateResourcesForTask(resourceTypes, prl, hrl, start, task.duration.to, state)\r\n          .fold(Left(DomainError.ImpossibleSchedule))(Right(_))\r\n\r\n      ts &lt;- TaskSchedule.from(orderId, unitNumber, task.id.to, start, start + task.duration.to, allocatedPRs, allocatedHRs)\r\n        .left.map(_ =&gt; DomainError.ImpossibleSchedule)\r\n\r\n    } yield\r\n      // Update human workload counter for tracking balancing or stats\r\n      val updatedLoad = allocatedHRs.foldLeft(state.humanLoad) { (load, hr) =&gt;\r\n        load.updatedWith(hr.id.to)(_.map(_ + 1).orElse(Some(1)))\r\n      }\r\n      (ts, updatedLoad)
+        </td>
+      </tr><tr>
+        <td>
+          221
+        </td>
+        <td>
+          193
+        </td>
+        <td>
+          10828
+          -
+          10844
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          task.duration.to
+        </td>
+      </tr><tr>
+        <td>
+          221
+        </td>
+        <td>
+          333
+        </td>
+        <td>
+          10771
+          -
+          10852
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          allocateResourcesForTask
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          allocateResourcesForTask(resourceTypes, prl, hrl, start, task.duration.to, state)
+        </td>
+      </tr><tr>
+        <td>
+          222
+        </td>
+        <td>
+          567
+        </td>
+        <td>
+          10771
+          -
+          10917
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fold
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          allocateResourcesForTask(resourceTypes, prl, hrl, start, task.duration.to, state)\r\n          .fold(Left(DomainError.ImpossibleSchedule))(Right(_))
+        </td>
+      </tr><tr>
+        <td>
+          222
+        </td>
+        <td>
+          375
+        </td>
+        <td>
+          10908
+          -
+          10913
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          222
+        </td>
+        <td>
+          613
+        </td>
+        <td>
+          10870
+          -
+          10874
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          224
+        </td>
+        <td>
+          568
+        </td>
+        <td>
+          10999
+          -
+          11015
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          task.duration.to
+        </td>
+      </tr><tr>
+        <td>
+          224
+        </td>
+        <td>
+          173
+        </td>
+        <td>
+          10972
+          -
+          10982
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          task.id.to
+        </td>
+      </tr><tr>
+        <td>
+          224
+        </td>
+        <td>
+          155
+        </td>
+        <td>
+          10927
+          -
+          11367
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ts &lt;- TaskSchedule.from(orderId, unitNumber, task.id.to, start, start + task.duration.to, allocatedPRs, allocatedHRs)\r\n        .left.map(_ =&gt; DomainError.ImpossibleSchedule)\r\n\r\n    } yield\r\n      // Update human workload counter for tracking balancing or stats\r\n      val updatedLoad = allocatedHRs.foldLeft(state.humanLoad) { (load, hr) =&gt;\r\n        load.updatedWith(hr.id.to)(_.map(_ + 1).orElse(Some(1)))\r\n      }\r\n      (ts, updatedLoad)
+        </td>
+      </tr><tr>
+        <td>
+          224
+        </td>
+        <td>
+          412
+        </td>
+        <td>
+          10927
+          -
+          11367
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ts &lt;- TaskSchedule.from(orderId, unitNumber, task.id.to, start, start + task.duration.to, allocatedPRs, allocatedHRs)\r\n        .left.map(_ =&gt; DomainError.ImpossibleSchedule)\r\n\r\n    } yield\r\n      // Update human workload counter for tracking balancing or stats\r\n      val updatedLoad = allocatedHRs.foldLeft(state.humanLoad) { (load, hr) =&gt;\r\n        load.updatedWith(hr.id.to)(_.map(_ + 1).orElse(Some(1)))\r\n      }\r\n      (ts, updatedLoad)
+        </td>
+      </tr><tr>
+        <td>
+          224
+        </td>
+        <td>
+          386
+        </td>
+        <td>
+          10933
+          -
+          11044
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          TaskSchedule.from(orderId, unitNumber, task.id.to, start, start + task.duration.to, allocatedPRs, allocatedHRs)
+        </td>
+      </tr><tr>
+        <td>
+          225
+        </td>
+        <td>
+          336
+        </td>
+        <td>
+          10933
+          -
+          11059
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          TaskSchedule.from(orderId, unitNumber, task.id.to, start, start + task.duration.to, allocatedPRs, allocatedHRs)\r\n        .left
+        </td>
+      </tr><tr>
+        <td>
+          225
+        </td>
+        <td>
+          530
+        </td>
+        <td>
+          10933
+          -
+          11100
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          TaskSchedule.from(orderId, unitNumber, task.id.to, start, start + task.duration.to, allocatedPRs, allocatedHRs)\r\n        .left.map(_ =&gt; DomainError.ImpossibleSchedule)
+        </td>
+      </tr><tr>
+        <td>
+          229
+        </td>
+        <td>
+          105
+        </td>
+        <td>
+          11213
+          -
+          11342
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          foldLeft
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          allocatedHRs.foldLeft(state.humanLoad) { (load, hr) =&gt;\r\n        load.updatedWith(hr.id.to)(_.map(_ + 1).orElse(Some(1)))\r\n      }
+        </td>
+      </tr><tr>
+        <td>
+          230
+        </td>
+        <td>
+          532
+        </td>
+        <td>
+          11304
+          -
+          11316
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.map(_ + 1)
+        </td>
+      </tr><tr>
+        <td>
+          230
+        </td>
+        <td>
+          364
+        </td>
+        <td>
+          11294
+          -
+          11302
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr.id.to
+        </td>
+      </tr><tr>
+        <td>
+          230
+        </td>
+        <td>
+          600
+        </td>
+        <td>
+          11277
+          -
+          11333
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          updatedWith
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          load.updatedWith(hr.id.to)(_.map(_ + 1).orElse(Some(1)))
+        </td>
+      </tr><tr>
+        <td>
+          230
+        </td>
+        <td>
+          150
+        </td>
+        <td>
+          11304
+          -
+          11332
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          orElse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.map(_ + 1).orElse(Some(1))
+        </td>
+      </tr><tr>
+        <td>
+          235
+        </td>
+        <td>
+          522
+        </td>
+        <td>
+          11478
+          -
+          11496
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          isResourceFree
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def isResourceFree
+        </td>
+      </tr><tr>
+        <td>
+          242
+        </td>
+        <td>
+          570
+        </td>
+        <td>
+          11730
+          -
+          11964
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          state.resourceTimeline.exists { case (_, ts) =&gt;\r\n      val overlap = ts.start &lt; end &amp;&amp; start &lt; ts.end\r\n      val involved = ts.hrl.exists(_.id.to == resourceId) || ts.prl.exists(_.id.to == resourceId)\r\n      overlap &amp;&amp; involved\r\n    }
+        </td>
+      </tr><tr>
+        <td>
+          242
+        </td>
+        <td>
+          127
+        </td>
+        <td>
+          11775
+          -
+          11957
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n      val overlap = ts.start &lt; end &amp;&amp; start &lt; ts.end\r\n      val involved = ts.hrl.exists(_.id.to == resourceId) || ts.prl.exists(_.id.to == resourceId)\r\n      overlap &amp;&amp; involved
+        </td>
+      </tr><tr>
+        <td>
+          244
+        </td>
+        <td>
+          612
+        </td>
+        <td>
+          11894
+          -
+          11930
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ts.prl.exists(_.id.to == resourceId)
+        </td>
+      </tr><tr>
+        <td>
+          244
+        </td>
+        <td>
+          106
+        </td>
+        <td>
+          11868
+          -
+          11875
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.id.to
+        </td>
+      </tr><tr>
+        <td>
+          244
+        </td>
+        <td>
+          366
+        </td>
+        <td>
+          11908
+          -
+          11915
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.id.to
+        </td>
+      </tr><tr>
+        <td>
+          244
+        </td>
+        <td>
+          323
+        </td>
+        <td>
+          11854
+          -
+          11890
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ts.hrl.exists(_.id.to == resourceId)
+        </td>
+      </tr>
+    </table>
+          </div>
+        </div>
+      </body>
+    </html>

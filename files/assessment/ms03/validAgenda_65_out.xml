@@ -1,0 +1,309 @@
+<Schedule xsi:schemaLocation="http://www.dei.isep.ipp.pt/tap-2025 ../../schedule.xsd " xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.dei.isep.ipp.pt/tap-2025">
+      <TaskSchedule order="ORD_01" productNumber="2" task="TSK_07" start="0" end="2">
+
+        <PhysicalResources>
+          <Physical id="PRS_03"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 03"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_01" productNumber="1" task="TSK_07" start="0" end="2">
+
+        <PhysicalResources>
+          <Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_06" productNumber="1" task="TSK_12" start="2" end="3">
+
+        <PhysicalResources>
+          <Physical id="PRS_03"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 03"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_03" productNumber="1" task="TSK_09" start="2" end="3">
+
+        <PhysicalResources>
+          <Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="1" task="TSK_08" start="3" end="5">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 05"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_02" productNumber="1" task="TSK_14" start="0" end="7">
+
+        <PhysicalResources>
+          <Physical id="PRS_08"/><Physical id="PRS_07"/><Physical id="PRS_06"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 01"/><Human name="name of 08"/><Human name="name of 06"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="2" task="TSK_08" start="5" end="7">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 05"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_03" productNumber="1" task="TSK_15" start="7" end="8">
+
+        <PhysicalResources>
+          <Physical id="PRS_08"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 05"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_07" productNumber="1" task="TSK_12" start="7" end="8">
+
+        <PhysicalResources>
+          <Physical id="PRS_07"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 08"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_06" productNumber="2" task="TSK_12" start="7" end="8">
+
+        <PhysicalResources>
+          <Physical id="PRS_06"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 06"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="3" task="TSK_08" start="7" end="9">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="4" task="TSK_08" start="9" end="11">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="5" task="TSK_08" start="11" end="13">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_05" productNumber="1" task="TSK_11" start="13" end="23">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_05" productNumber="1" task="TSK_09" start="23" end="24">
+
+        <PhysicalResources>
+          <Physical id="PRS_06"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 06"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_05" productNumber="2" task="TSK_11" start="23" end="33">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_05" productNumber="2" task="TSK_09" start="33" end="34">
+
+        <PhysicalResources>
+          <Physical id="PRS_06"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 06"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_05" productNumber="3" task="TSK_11" start="33" end="43">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_05" productNumber="3" task="TSK_09" start="43" end="44">
+
+        <PhysicalResources>
+          <Physical id="PRS_06"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 06"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_05" productNumber="4" task="TSK_11" start="43" end="53">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_05" productNumber="4" task="TSK_09" start="53" end="54">
+
+        <PhysicalResources>
+          <Physical id="PRS_06"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 06"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_08" productNumber="1" task="TSK_11" start="53" end="63">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_02" productNumber="1" task="TSK_06" start="63" end="73">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_02" productNumber="1" task="TSK_10" start="73" end="74">
+
+        <PhysicalResources>
+          <Physical id="PRS_07"/><Physical id="PRS_06"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 08"/><Human name="name of 06"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="1" task="TSK_06" start="73" end="83">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="2" task="TSK_06" start="83" end="93">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="3" task="TSK_06" start="93" end="103">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="4" task="TSK_06" start="103" end="113">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="5" task="TSK_06" start="113" end="123">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_01"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 01"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="1" task="TSK_05" start="123" end="124">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_06"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 06"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="2" task="TSK_05" start="124" end="125">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_06"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 06"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="3" task="TSK_05" start="125" end="126">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_06"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 06"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="4" task="TSK_05" start="126" end="127">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_06"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 06"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_04" productNumber="5" task="TSK_05" start="127" end="128">
+
+        <PhysicalResources>
+          <Physical id="PRS_04"/><Physical id="PRS_06"/><Physical id="PRS_03"/><Physical id="PRS_02"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="name of 04"/><Human name="name of 06"/><Human name="name of 03"/><Human name="name of 02"/>
+        </HumanResources>
+      </TaskSchedule>
+    </Schedule>

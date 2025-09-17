@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding="UTF-8"?>
+<Schedule 
+xsi:schemaLocation="http://www.dei.isep.ipp.pt/tap-2025 ../../schedule.xsd " xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.dei.isep.ipp.pt/tap-2025">
+    <TaskSchedule order="ORD_1" productNumber="1" task="TSK_1" start="0" end="100">
+        <PhysicalResources>
+            <Physical id="PRS_1"/>
+            <Physical id="PRS_4"/>
+        </PhysicalResources>
+        <HumanResources>
+            <Human name="Antonio"/>
+            <Human name="Maria"/>
+        </HumanResources>
+    </TaskSchedule>
+    <TaskSchedule order="ORD_1" productNumber="1" task="TSK_2" start="100" end="120">
+        <PhysicalResources>
+            <Physical id="PRS_3"/>
+        </PhysicalResources>
+        <HumanResources>
+            <Human name="Maria"/>
+        </HumanResources>
+    </TaskSchedule>
+    <TaskSchedule order="ORD_2" productNumber="1" task="TSK_2" start="120" end="140">
+        <PhysicalResources>
+            <Physical id="PRS_3"/>
+        </PhysicalResources>
+        <HumanResources>
+            <Human name="Maria"/>
+        </HumanResources>
+    </TaskSchedule>
+    <TaskSchedule order="ORD_2" productNumber="1" task="TSK_3" start="140" end="180">
+        <PhysicalResources>
+            <Physical id="PRS_3"/>
+            <Physical id="PRS_5"/>
+            <Physical id="PRS_6"/>
+        </PhysicalResources>
+        <HumanResources>
+            <Human name="Maria"/>
+            <Human name="Carlos"/>
+            <Human name="Bruno"/>
+        </HumanResources>
+    </TaskSchedule>
+    <TaskSchedule order="ORD_2" productNumber="2" task="TSK_2" start="180" end="200">
+        <PhysicalResources>
+            <Physical id="PRS_3"/>
+        </PhysicalResources>
+        <HumanResources>
+            <Human name="Maria"/>
+        </HumanResources>
+    </TaskSchedule>
+    <TaskSchedule order="ORD_2" productNumber="2" task="TSK_3" start="200" end="240">
+        <PhysicalResources>
+            <Physical id="PRS_3"/>
+            <Physical id="PRS_5"/>
+            <Physical id="PRS_6"/>
+        </PhysicalResources>
+        <HumanResources>
+            <Human name="Maria"/>
+            <Human name="Carlos"/>
+            <Human name="Bruno"/>
+        </HumanResources>
+    </TaskSchedule>
+    <TaskSchedule order="ORD_3" productNumber="1" task="TSK_1" start="240" end="340">
+        <PhysicalResources>
+            <Physical id="PRS_1"/>
+            <Physical id="PRS_4"/>
+        </PhysicalResources>
+        <HumanResources>
+            <Human name="Antonio"/>
+            <Human name="Maria"/>
+        </HumanResources>
+    </TaskSchedule>
+    <TaskSchedule order="ORD_3" productNumber="1" task="TSK_3" start="340" end="380">
+        <PhysicalResources>
+            <Physical id="PRS_3"/>
+            <Physical id="PRS_5"/>
+            <Physical id="PRS_6"/>
+        </PhysicalResources>
+        <HumanResources>
+            <Human name="Maria"/>
+            <Human name="Carlos"/>
+            <Human name="Bruno"/>
+        </HumanResources>
+    </TaskSchedule>
+</Schedule>
+

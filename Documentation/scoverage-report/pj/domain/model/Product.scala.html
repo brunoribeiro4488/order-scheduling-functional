@@ -1,0 +1,176 @@
+<html>
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <title id="title">
+          pj\domain\model\Product.scala.html
+        </title>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/css/theme.default.min.css" type="text/css"/><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/js/jquery.tablesorter.min.js"></script><link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/css/bootstrap.min.css" type="text/css"/><script src="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/js/bootstrap.min.js"></script><script type="text/javascript">
+        $(document).ready(function() {$(".tablesorter").tablesorter();});
+      </script>
+        <style>
+          table.codegrid { font-family: monospace; font-size: 12px; width: auto!important; }table.statementlist { width: auto!important; font-size: 13px; } table.codegrid td { padding: 0!important; border: 0!important } table td.linenumber { width: 40px!important; } 
+        </style>
+      </head>
+      <body style="font-family: monospace;">
+        <ul class="nav nav-tabs">
+          <li>
+            <a href="#codegrid" data-toggle="tab">Codegrid</a>
+          </li>
+          <li>
+            <a href="#statementlist" data-toggle="tab">Statement List</a>
+          </li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane active" id="codegrid">
+            <pre style='font-size: 12pt; font-family: courier, monospace;'>1 <span style=''>package pj.domain.model
+</span>2 <span style=''>
+</span>3 <span style=''>import pj.domain.simpleTypes.SimpleTypes.{IdProduct, IdTask, ProductName, Result}
+</span>4 <span style=''>import pj.xml.XML
+</span>5 <span style=''>
+</span>6 <span style=''>final case class Product(idProduct: IdProduct, name: ProductName, taskList: List[Task])
+</span>7 <span style=''>
+</span>8 <span style=''>object Product:
+</span>9 <span style=''>
+</span>10 <span style=''>  </span><span style='background: #AEF1AE'>def from</span><span style=''>(idProduct: String, name: String, taskList: List[Task]): Result[Product]=
+</span>11 <span style=''>    </span><span style='background: #AEF1AE'>for
+</span>12 <span style=''></span><span style='background: #AEF1AE'>      idProductf  &lt;- IdProduct.from(idProduct)
+</span>13 <span style=''></span><span style='background: #AEF1AE'>      namef       &lt;- ProductName.from(name)
+</span>14 <span style=''></span><span style='background: #AEF1AE'>    yield Product(idProductf, namef, taskList)</span><span style=''>
+</span></pre>
+          </div>
+          <div class="tab-pane" id="statementlist">
+            <table cellspacing="0" cellpadding="0" class="table statementlist">
+      <tr>
+        <th>Line</th>
+        <th>Stmt Id</th>
+        <th>Pos</th>
+        <th>Tree</th>
+        <th>Symbol</th>
+        <th>Tests</th>
+        <th>Code</th>
+      </tr><tr>
+        <td>
+          10
+        </td>
+        <td>
+          97
+        </td>
+        <td>
+          243
+          -
+          251
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          11
+        </td>
+        <td>
+          299
+        </td>
+        <td>
+          330
+          -
+          474
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for\r\n      idProductf  &lt;- IdProduct.from(idProduct)\r\n      namef       &lt;- ProductName.from(name)\r\n    yield Product(idProductf, namef, taskList)
+        </td>
+      </tr><tr>
+        <td>
+          12
+        </td>
+        <td>
+          41
+        </td>
+        <td>
+          356
+          -
+          381
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          IdProduct.from(idProduct)
+        </td>
+      </tr><tr>
+        <td>
+          13
+        </td>
+        <td>
+          550
+        </td>
+        <td>
+          389
+          -
+          474
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          namef       &lt;- ProductName.from(name)\r\n    yield Product(idProductf, namef, taskList)
+        </td>
+      </tr><tr>
+        <td>
+          13
+        </td>
+        <td>
+          339
+        </td>
+        <td>
+          404
+          -
+          426
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ProductName.from(name)
+        </td>
+      </tr>
+    </table>
+          </div>
+        </div>
+      </body>
+    </html>

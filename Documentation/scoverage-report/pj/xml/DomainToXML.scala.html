@@ -1,0 +1,650 @@
+<html>
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <title id="title">
+          pj\xml\DomainToXML.scala.html
+        </title>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/css/theme.default.min.css" type="text/css"/><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/js/jquery.tablesorter.min.js"></script><link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/css/bootstrap.min.css" type="text/css"/><script src="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/js/bootstrap.min.js"></script><script type="text/javascript">
+        $(document).ready(function() {$(".tablesorter").tablesorter();});
+      </script>
+        <style>
+          table.codegrid { font-family: monospace; font-size: 12px; width: auto!important; }table.statementlist { width: auto!important; font-size: 13px; } table.codegrid td { padding: 0!important; border: 0!important } table td.linenumber { width: 40px!important; } 
+        </style>
+      </head>
+      <body style="font-family: monospace;">
+        <ul class="nav nav-tabs">
+          <li>
+            <a href="#codegrid" data-toggle="tab">Codegrid</a>
+          </li>
+          <li>
+            <a href="#statementlist" data-toggle="tab">Statement List</a>
+          </li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane active" id="codegrid">
+            <pre style='font-size: 12pt; font-family: courier, monospace;'>1 <span style=''>package pj.xml
+</span>2 <span style=''>
+</span>3 <span style=''>import pj.domain.model.TaskSchedule
+</span>4 <span style=''>import scala.xml.{Elem, Node}
+</span>5 <span style=''>
+</span>6 <span style=''>object DomainToXML:
+</span>7 <span style=''>
+</span>8 <span style=''>  </span><span style='background: #AEF1AE'>def createXMLElem</span><span style=''>(scheduledTasks: List[TaskSchedule]): Elem =
+</span>9 <span style=''>    val taskScheduleElems = </span><span style='background: #AEF1AE'>scheduledTasks.map { taskSchedule =&gt;
+</span>10 <span style=''></span><span style='background: #AEF1AE'>      &lt;TaskSchedule
+</span>11 <span style=''></span><span style='background: #AEF1AE'>      order={taskSchedule.orderID.toString}
+</span>12 <span style=''></span><span style='background: #AEF1AE'>      productNumber={taskSchedule.productNumber.toString}
+</span>13 <span style=''></span><span style='background: #AEF1AE'>      task={taskSchedule.task.toString}
+</span>14 <span style=''></span><span style='background: #AEF1AE'>      start={taskSchedule.start.toString}
+</span>15 <span style=''></span><span style='background: #AEF1AE'>      end={taskSchedule.end.toString}&gt;
+</span>16 <span style=''></span><span style='background: #AEF1AE'>
+</span>17 <span style=''></span><span style='background: #AEF1AE'>        &lt;PhysicalResources&gt;
+</span>18 <span style=''></span><span style='background: #AEF1AE'>          {taskSchedule.prl.map(pr =&gt; &lt;Physical id={pr.id.toString}/&gt;)}
+</span>19 <span style=''></span><span style='background: #AEF1AE'>        &lt;/PhysicalResources&gt;
+</span>20 <span style=''></span><span style='background: #AEF1AE'>
+</span>21 <span style=''></span><span style='background: #AEF1AE'>        &lt;HumanResources&gt;
+</span>22 <span style=''></span><span style='background: #AEF1AE'>          {taskSchedule.hrl.map(hr =&gt; &lt;Human name={hr.name.toString}/&gt;)}
+</span>23 <span style=''></span><span style='background: #AEF1AE'>        &lt;/HumanResources&gt;
+</span>24 <span style=''></span><span style='background: #AEF1AE'>      &lt;/TaskSchedule&gt;
+</span>25 <span style=''></span><span style='background: #AEF1AE'>    }</span><span style=''>
+</span>26 <span style=''>
+</span>27 <span style=''>    &lt;</span><span style='background: #AEF1AE'>Schedule xmlns=&quot;http://www.dei.isep.ipp.pt/tap-2025&quot;
+</span>28 <span style=''></span><span style='background: #AEF1AE'>              xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+</span>29 <span style=''></span><span style='background: #AEF1AE'>              xsi:schemaLocation=&quot;http://www.dei.isep.ipp.pt/tap-2025 ../../schedule.xsd &quot;&gt;
+</span>30 <span style=''></span><span style='background: #AEF1AE'>      {taskScheduleElems}
+</span>31 <span style=''></span><span style='background: #AEF1AE'>    &lt;/Schedule&gt;</span><span style=''>
+</span>32 <span style=''>
+</span></pre>
+          </div>
+          <div class="tab-pane" id="statementlist">
+            <table cellspacing="0" cellpadding="0" class="table statementlist">
+      <tr>
+        <th>Line</th>
+        <th>Stmt Id</th>
+        <th>Pos</th>
+        <th>Tree</th>
+        <th>Symbol</th>
+        <th>Tests</th>
+        <th>Code</th>
+      </tr><tr>
+        <td>
+          8
+        </td>
+        <td>
+          482
+        </td>
+        <td>
+          113
+          -
+          130
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createXMLElem
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def createXMLElem
+        </td>
+      </tr><tr>
+        <td>
+          9
+        </td>
+        <td>
+          296
+        </td>
+        <td>
+          204
+          -
+          782
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduledTasks.map { taskSchedule =&gt;\r\n      &lt;TaskSchedule\r\n      order={taskSchedule.orderID.toString}\r\n      productNumber={taskSchedule.productNumber.toString}\r\n      task={taskSchedule.task.toString}\r\n      start={taskSchedule.start.toString}\r\n      end={taskSchedule.end.toString}&gt;\r\n\r\n        &lt;PhysicalResources&gt;\r\n          {taskSchedule.prl.map(pr =&gt; &lt;Physical id={pr.id.toString}/&gt;)}\r\n        &lt;/PhysicalResources&gt;\r\n\r\n        &lt;HumanResources&gt;\r\n          {taskSchedule.hrl.map(hr =&gt; &lt;Human name={hr.name.toString}/&gt;)}\r\n        &lt;/HumanResources&gt;\r\n      &lt;/TaskSchedule&gt;\r\n    }
+        </td>
+      </tr><tr>
+        <td>
+          10
+        </td>
+        <td>
+          245
+        </td>
+        <td>
+          249
+          -
+          776
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          TaskSchedule\r\n      order={taskSchedule.orderID.toString}\r\n      productNumber={taskSchedule.productNumber.toString}\r\n      task={taskSchedule.task.toString}\r\n      start={taskSchedule.start.toString}\r\n      end={taskSchedule.end.toString}&gt;\r\n\r\n        &lt;PhysicalResources&gt;\r\n          {taskSchedule.prl.map(pr =&gt; &lt;Physical id={pr.id.toString}/&gt;)}\r\n        &lt;/PhysicalResources&gt;\r\n\r\n        &lt;HumanResources&gt;\r\n          {taskSchedule.hrl.map(hr =&gt; &lt;Human name={hr.name.toString}/&gt;)}\r\n        &lt;/HumanResources&gt;\r\n      &lt;/TaskSchedule&gt;\r
+        </td>
+      </tr><tr>
+        <td>
+          11
+        </td>
+        <td>
+          486
+        </td>
+        <td>
+          276
+          -
+          305
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskSchedule.orderID.toString
+        </td>
+      </tr><tr>
+        <td>
+          12
+        </td>
+        <td>
+          598
+        </td>
+        <td>
+          329
+          -
+          364
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskSchedule.productNumber.toString
+        </td>
+      </tr><tr>
+        <td>
+          13
+        </td>
+        <td>
+          227
+        </td>
+        <td>
+          379
+          -
+          405
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskSchedule.task.toString
+        </td>
+      </tr><tr>
+        <td>
+          14
+        </td>
+        <td>
+          440
+        </td>
+        <td>
+          421
+          -
+          448
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskSchedule.start.toString
+        </td>
+      </tr><tr>
+        <td>
+          15
+        </td>
+        <td>
+          51
+        </td>
+        <td>
+          462
+          -
+          487
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskSchedule.end.toString
+        </td>
+      </tr><tr>
+        <td>
+          17
+        </td>
+        <td>
+          23
+        </td>
+        <td>
+          502
+          -
+          624
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &amp;+
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          PhysicalResources&gt;\r\n          {taskSchedule.prl.map(pr =&gt; &lt;Physical id={pr.id.toString}/&gt;)}\r\n        &lt;/PhysicalResources&gt;\r
+        </td>
+      </tr><tr>
+        <td>
+          17
+        </td>
+        <td>
+          401
+        </td>
+        <td>
+          502
+          -
+          624
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          PhysicalResources&gt;\r\n          {taskSchedule.prl.map(pr =&gt; &lt;Physical id={pr.id.toString}/&gt;)}\r\n        &lt;/PhysicalResources&gt;\r
+        </td>
+      </tr><tr>
+        <td>
+          18
+        </td>
+        <td>
+          194
+        </td>
+        <td>
+          561
+          -
+          591
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Physical id={pr.id.toString}/&gt;
+        </td>
+      </tr><tr>
+        <td>
+          18
+        </td>
+        <td>
+          443
+        </td>
+        <td>
+          574
+          -
+          588
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr.id.toString
+        </td>
+      </tr><tr>
+        <td>
+          18
+        </td>
+        <td>
+          48
+        </td>
+        <td>
+          533
+          -
+          592
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskSchedule.prl.map(pr =&gt; &lt;Physical id={pr.id.toString}/&gt;)
+        </td>
+      </tr><tr>
+        <td>
+          18
+        </td>
+        <td>
+          287
+        </td>
+        <td>
+          533
+          -
+          592
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &amp;+
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskSchedule.prl.map(pr =&gt; &lt;Physical id={pr.id.toString}/&gt;)
+        </td>
+      </tr><tr>
+        <td>
+          21
+        </td>
+        <td>
+          591
+        </td>
+        <td>
+          636
+          -
+          753
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &amp;+
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          HumanResources&gt;\r\n          {taskSchedule.hrl.map(hr =&gt; &lt;Human name={hr.name.toString}/&gt;)}\r\n        &lt;/HumanResources&gt;\r
+        </td>
+      </tr><tr>
+        <td>
+          21
+        </td>
+        <td>
+          495
+        </td>
+        <td>
+          636
+          -
+          753
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          HumanResources&gt;\r\n          {taskSchedule.hrl.map(hr =&gt; &lt;Human name={hr.name.toString}/&gt;)}\r\n        &lt;/HumanResources&gt;\r
+        </td>
+      </tr><tr>
+        <td>
+          22
+        </td>
+        <td>
+          26
+        </td>
+        <td>
+          664
+          -
+          724
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskSchedule.hrl.map(hr =&gt; &lt;Human name={hr.name.toString}/&gt;)
+        </td>
+      </tr><tr>
+        <td>
+          22
+        </td>
+        <td>
+          405
+        </td>
+        <td>
+          704
+          -
+          720
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr.name.toString
+        </td>
+      </tr><tr>
+        <td>
+          22
+        </td>
+        <td>
+          237
+        </td>
+        <td>
+          664
+          -
+          724
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &amp;+
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskSchedule.hrl.map(hr =&gt; &lt;Human name={hr.name.toString}/&gt;)
+        </td>
+      </tr><tr>
+        <td>
+          22
+        </td>
+        <td>
+          168
+        </td>
+        <td>
+          692
+          -
+          723
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Human name={hr.name.toString}/&gt;
+        </td>
+      </tr><tr>
+        <td>
+          27
+        </td>
+        <td>
+          195
+        </td>
+        <td>
+          791
+          -
+          1050
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Schedule xmlns=&quot;http://www.dei.isep.ipp.pt/tap-2025&quot;\r\n              xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;\r\n              xsi:schemaLocation=&quot;http://www.dei.isep.ipp.pt/tap-2025 ../../schedule.xsd &quot;&gt;\r\n      {taskScheduleElems}\r\n    &lt;/Schedule&gt;\r
+        </td>
+      </tr><tr>
+        <td>
+          29
+        </td>
+        <td>
+          74
+        </td>
+        <td>
+          928
+          -
+          1004
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xsi:schemaLocation=&quot;http://www.dei.isep.ipp.pt/tap-2025 ../../schedule.xsd &quot;
+        </td>
+      </tr><tr>
+        <td>
+          29
+        </td>
+        <td>
+          434
+        </td>
+        <td>
+          928
+          -
+          1004
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &lt;init&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xsi:schemaLocation=&quot;http://www.dei.isep.ipp.pt/tap-2025 ../../schedule.xsd &quot;
+        </td>
+      </tr><tr>
+        <td>
+          30
+        </td>
+        <td>
+          592
+        </td>
+        <td>
+          1014
+          -
+          1031
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          &amp;+
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskScheduleElems
+        </td>
+      </tr>
+    </table>
+          </div>
+        </div>
+      </body>
+    </html>

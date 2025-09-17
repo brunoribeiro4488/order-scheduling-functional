@@ -1,0 +1,425 @@
+<html>
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <title id="title">
+          pj\domain\schedule\ScheduleMS03.scala.html
+        </title>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/css/theme.default.min.css" type="text/css"/><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/js/jquery.tablesorter.min.js"></script><link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/css/bootstrap.min.css" type="text/css"/><script src="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/js/bootstrap.min.js"></script><script type="text/javascript">
+        $(document).ready(function() {$(".tablesorter").tablesorter();});
+      </script>
+        <style>
+          table.codegrid { font-family: monospace; font-size: 12px; width: auto!important; }table.statementlist { width: auto!important; font-size: 13px; } table.codegrid td { padding: 0!important; border: 0!important } table td.linenumber { width: 40px!important; } 
+        </style>
+      </head>
+      <body style="font-family: monospace;">
+        <ul class="nav nav-tabs">
+          <li>
+            <a href="#codegrid" data-toggle="tab">Codegrid</a>
+          </li>
+          <li>
+            <a href="#statementlist" data-toggle="tab">Statement List</a>
+          </li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane active" id="codegrid">
+            <pre style='font-size: 12pt; font-family: courier, monospace;'>1 <span style=''>package pj.domain.schedule
+</span>2 <span style=''>
+</span>3 <span style=''>import scala.xml.Elem
+</span>4 <span style=''>import pj.domain.*
+</span>5 <span style=''>import pj.domain.model.{PhysicalResources, TaskSchedule}
+</span>6 <span style=''>import pj.xml.{XML, XMLToDomain, DomainToXML}
+</span>7 <span style=''>
+</span>8 <span style=''>import scala.xml.Node
+</span>9 <span style=''>
+</span>10 <span style=''>object ScheduleMS03 extends Schedule:
+</span>11 <span style=''>
+</span>12 <span style=''>  // TODO: Create the code to implement a functional domain model for schedule creation
+</span>13 <span style=''>  //       Use the xml.XML code to handle the xml elements
+</span>14 <span style=''>  //       Refer to https://github.com/scala/scala-xml/wiki/XML-Processing for xml creation  
+</span>15 <span style=''>  </span><span style='background: #AEF1AE'>def create</span><span style=''>(xml: Elem): Result[Elem] =
+</span>16 <span style=''>    </span><span style='background: #AEF1AE'>for
+</span>17 <span style=''></span><span style='background: #AEF1AE'>      prl &lt;- XMLToDomain.createPhysicalResources(xml)
+</span>18 <span style=''></span><span style='background: #AEF1AE'>      hrl &lt;- XMLToDomain.createHumanResources(xml)
+</span>19 <span style=''></span><span style='background: #AEF1AE'>      tl &lt;- XMLToDomain.createTasks(xml, prl)
+</span>20 <span style=''></span><span style='background: #AEF1AE'>      pl &lt;- XMLToDomain.createProducts(xml, tl)
+</span>21 <span style=''></span><span style='background: #AEF1AE'>      ol &lt;- XMLToDomain.createOrders(xml, pl)
+</span>22 <span style=''></span><span style='background: #AEF1AE'>      scheduled &lt;- AlgorithmMS03.scheduleMS03(prl, hrl, tl, pl, ol)
+</span>23 <span style=''></span><span style='background: #AEF1AE'>    yield DomainToXML.createXMLElem(scheduled.reverse)</span><span style=''>
+</span></pre>
+          </div>
+          <div class="tab-pane" id="statementlist">
+            <table cellspacing="0" cellpadding="0" class="table statementlist">
+      <tr>
+        <th>Line</th>
+        <th>Stmt Id</th>
+        <th>Pos</th>
+        <th>Tree</th>
+        <th>Symbol</th>
+        <th>Tests</th>
+        <th>Code</th>
+      </tr><tr>
+        <td>
+          15
+        </td>
+        <td>
+          562
+        </td>
+        <td>
+          492
+          -
+          502
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          create
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def create
+        </td>
+      </tr><tr>
+        <td>
+          16
+        </td>
+        <td>
+          385
+        </td>
+        <td>
+          535
+          -
+          913
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for\r\n      prl &lt;- XMLToDomain.createPhysicalResources(xml)\r\n      hrl &lt;- XMLToDomain.createHumanResources(xml)\r\n      tl &lt;- XMLToDomain.createTasks(xml, prl)\r\n      pl &lt;- XMLToDomain.createProducts(xml, tl)\r\n      ol &lt;- XMLToDomain.createOrders(xml, pl)\r\n      scheduled &lt;- AlgorithmMS03.scheduleMS03(prl, hrl, tl, pl, ol)\r\n    yield DomainToXML.createXMLElem(scheduled.reverse)
+        </td>
+      </tr><tr>
+        <td>
+          17
+        </td>
+        <td>
+          151
+        </td>
+        <td>
+          553
+          -
+          593
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createPhysicalResources
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XMLToDomain.createPhysicalResources(xml)
+        </td>
+      </tr><tr>
+        <td>
+          18
+        </td>
+        <td>
+          514
+        </td>
+        <td>
+          601
+          -
+          913
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hrl &lt;- XMLToDomain.createHumanResources(xml)\r\n      tl &lt;- XMLToDomain.createTasks(xml, prl)\r\n      pl &lt;- XMLToDomain.createProducts(xml, tl)\r\n      ol &lt;- XMLToDomain.createOrders(xml, pl)\r\n      scheduled &lt;- AlgorithmMS03.scheduleMS03(prl, hrl, tl, pl, ol)\r\n    yield DomainToXML.createXMLElem(scheduled.reverse)
+        </td>
+      </tr><tr>
+        <td>
+          18
+        </td>
+        <td>
+          309
+        </td>
+        <td>
+          608
+          -
+          645
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createHumanResources
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XMLToDomain.createHumanResources(xml)
+        </td>
+      </tr><tr>
+        <td>
+          19
+        </td>
+        <td>
+          157
+        </td>
+        <td>
+          653
+          -
+          913
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          tl &lt;- XMLToDomain.createTasks(xml, prl)\r\n      pl &lt;- XMLToDomain.createProducts(xml, tl)\r\n      ol &lt;- XMLToDomain.createOrders(xml, pl)\r\n      scheduled &lt;- AlgorithmMS03.scheduleMS03(prl, hrl, tl, pl, ol)\r\n    yield DomainToXML.createXMLElem(scheduled.reverse)
+        </td>
+      </tr><tr>
+        <td>
+          19
+        </td>
+        <td>
+          560
+        </td>
+        <td>
+          659
+          -
+          692
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createTasks
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XMLToDomain.createTasks(xml, prl)
+        </td>
+      </tr><tr>
+        <td>
+          20
+        </td>
+        <td>
+          346
+        </td>
+        <td>
+          700
+          -
+          913
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pl &lt;- XMLToDomain.createProducts(xml, tl)\r\n      ol &lt;- XMLToDomain.createOrders(xml, pl)\r\n      scheduled &lt;- AlgorithmMS03.scheduleMS03(prl, hrl, tl, pl, ol)\r\n    yield DomainToXML.createXMLElem(scheduled.reverse)
+        </td>
+      </tr><tr>
+        <td>
+          20
+        </td>
+        <td>
+          117
+        </td>
+        <td>
+          706
+          -
+          741
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createProducts
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XMLToDomain.createProducts(xml, tl)
+        </td>
+      </tr><tr>
+        <td>
+          21
+        </td>
+        <td>
+          503
+        </td>
+        <td>
+          749
+          -
+          913
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ol &lt;- XMLToDomain.createOrders(xml, pl)\r\n      scheduled &lt;- AlgorithmMS03.scheduleMS03(prl, hrl, tl, pl, ol)\r\n    yield DomainToXML.createXMLElem(scheduled.reverse)
+        </td>
+      </tr><tr>
+        <td>
+          21
+        </td>
+        <td>
+          365
+        </td>
+        <td>
+          755
+          -
+          788
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createOrders
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XMLToDomain.createOrders(xml, pl)
+        </td>
+      </tr><tr>
+        <td>
+          22
+        </td>
+        <td>
+          523
+        </td>
+        <td>
+          809
+          -
+          857
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          scheduleMS03
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          AlgorithmMS03.scheduleMS03(prl, hrl, tl, pl, ol)
+        </td>
+      </tr><tr>
+        <td>
+          22
+        </td>
+        <td>
+          142
+        </td>
+        <td>
+          796
+          -
+          913
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduled &lt;- AlgorithmMS03.scheduleMS03(prl, hrl, tl, pl, ol)\r\n    yield DomainToXML.createXMLElem(scheduled.reverse)
+        </td>
+      </tr><tr>
+        <td>
+          23
+        </td>
+        <td>
+          310
+        </td>
+        <td>
+          869
+          -
+          913
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createXMLElem
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          DomainToXML.createXMLElem(scheduled.reverse)
+        </td>
+      </tr><tr>
+        <td>
+          23
+        </td>
+        <td>
+          183
+        </td>
+        <td>
+          895
+          -
+          912
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          reverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduled.reverse
+        </td>
+      </tr>
+    </table>
+          </div>
+        </div>
+      </body>
+    </html>

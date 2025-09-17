@@ -1,0 +1,327 @@
+<Schedule xsi:schemaLocation="http://www.dei.isep.ipp.pt/tap-2025 ../../schedule.xsd " xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.dei.isep.ipp.pt/tap-2025">
+      <TaskSchedule order="ORD_3" productNumber="1" task="TSK_2" start="0" end="80">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_5"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Maria"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_1" productNumber="1" task="TSK_1" start="0" end="100">
+
+        <PhysicalResources>
+          <Physical id="PRS_4"/><Physical id="PRS_2"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Antonio"/><Human name="Joao"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="2" task="TSK_2" start="80" end="160">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_5"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Maria"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="1" task="TSK_1" start="100" end="200">
+
+        <PhysicalResources>
+          <Physical id="PRS_4"/><Physical id="PRS_2"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Antonio"/><Human name="Joao"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="3" task="TSK_2" start="160" end="240">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_5"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Maria"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_4" productNumber="1" task="TSK_8" start="240" end="275">
+
+        <PhysicalResources>
+          <Physical id="PRS_5"/><Physical id="PRS_7"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Susana"/><Human name="Maria"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="2" task="TSK_1" start="200" end="300">
+
+        <PhysicalResources>
+          <Physical id="PRS_4"/><Physical id="PRS_2"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Antonio"/><Human name="Joao"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="1" task="TSK_2" start="275" end="355">
+
+        <PhysicalResources>
+          <Physical id="PRS_8"/><Physical id="PRS_5"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Maria"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="2" task="TSK_2" start="355" end="435">
+
+        <PhysicalResources>
+          <Physical id="PRS_8"/><Physical id="PRS_5"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Maria"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_1" productNumber="1" task="TSK_3" start="300" end="460">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_4"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Joao"/><Human name="Antonio"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="1" task="TSK_3" start="460" end="620">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_4"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Joao"/><Human name="Antonio"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="2" task="TSK_3" start="620" end="780">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_4"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Joao"/><Human name="Antonio"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="3" task="TSK_3" start="780" end="940">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_4"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Joao"/><Human name="Antonio"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_4" productNumber="1" task="TSK_7" start="940" end="1085">
+
+        <PhysicalResources>
+          <Physical id="PRS_4"/><Physical id="PRS_1"/><Physical id="PRS_3"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Antonio"/><Human name="Manuel"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_1" productNumber="1" task="TSK_5" start="1085" end="1145">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_3"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Joao"/><Human name="Susana"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="1" task="TSK_3" start="1145" end="1305">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_4"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Joao"/><Human name="Antonio"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="1" task="TSK_4" start="1305" end="1395">
+
+        <PhysicalResources>
+          <Physical id="PRS_5"/><Physical id="PRS_3"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Laura"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="2" task="TSK_3" start="1305" end="1465">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_4"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Joao"/><Human name="Antonio"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="1" task="TSK_6" start="1465" end="1550">
+
+        <PhysicalResources>
+          <Physical id="PRS_6"/><Physical id="PRS_5"/><Physical id="PRS_4"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Laura"/><Human name="Susana"/><Human name="Antonio"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="2" task="TSK_6" start="1550" end="1635">
+
+        <PhysicalResources>
+          <Physical id="PRS_6"/><Physical id="PRS_5"/><Physical id="PRS_4"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Laura"/><Human name="Susana"/><Human name="Antonio"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="3" task="TSK_6" start="1635" end="1720">
+
+        <PhysicalResources>
+          <Physical id="PRS_6"/><Physical id="PRS_5"/><Physical id="PRS_4"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Laura"/><Human name="Susana"/><Human name="Antonio"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_4" productNumber="1" task="TSK_6" start="1720" end="1805">
+
+        <PhysicalResources>
+          <Physical id="PRS_6"/><Physical id="PRS_5"/><Physical id="PRS_4"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Laura"/><Human name="Susana"/><Human name="Antonio"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_1" productNumber="1" task="TSK_10" start="1805" end="1850">
+
+        <PhysicalResources>
+          <Physical id="PRS_3"/><Physical id="PRS_7"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Susana"/><Human name="Joao"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="2" task="TSK_4" start="1850" end="1940">
+
+        <PhysicalResources>
+          <Physical id="PRS_5"/><Physical id="PRS_3"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Laura"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="1" task="TSK_7" start="1940" end="2085">
+
+        <PhysicalResources>
+          <Physical id="PRS_4"/><Physical id="PRS_1"/><Physical id="PRS_3"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Antonio"/><Human name="Manuel"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="2" task="TSK_7" start="2085" end="2230">
+
+        <PhysicalResources>
+          <Physical id="PRS_4"/><Physical id="PRS_1"/><Physical id="PRS_3"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Antonio"/><Human name="Manuel"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="3" task="TSK_7" start="2230" end="2375">
+
+        <PhysicalResources>
+          <Physical id="PRS_4"/><Physical id="PRS_1"/><Physical id="PRS_3"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Antonio"/><Human name="Manuel"/><Human name="Susana"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_4" productNumber="1" task="TSK_5" start="2375" end="2435">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_3"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Joao"/><Human name="Susana"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="1" task="TSK_5" start="2435" end="2495">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_3"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Joao"/><Human name="Susana"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="2" task="TSK_5" start="2495" end="2555">
+
+        <PhysicalResources>
+          <Physical id="PRS_7"/><Physical id="PRS_3"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Joao"/><Human name="Susana"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="1" task="TSK_9" start="2555" end="2695">
+
+        <PhysicalResources>
+          <Physical id="PRS_4"/><Physical id="PRS_1"/><Physical id="PRS_7"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Antonio"/><Human name="Joao"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="2" task="TSK_9" start="2695" end="2835">
+
+        <PhysicalResources>
+          <Physical id="PRS_4"/><Physical id="PRS_1"/><Physical id="PRS_7"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Antonio"/><Human name="Joao"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_3" productNumber="3" task="TSK_9" start="2835" end="2975">
+
+        <PhysicalResources>
+          <Physical id="PRS_4"/><Physical id="PRS_1"/><Physical id="PRS_7"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Antonio"/><Human name="Joao"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_4" productNumber="1" task="TSK_10" start="2975" end="3020">
+
+        <PhysicalResources>
+          <Physical id="PRS_3"/><Physical id="PRS_7"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Susana"/><Human name="Joao"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="1" task="TSK_10" start="3020" end="3065">
+
+        <PhysicalResources>
+          <Physical id="PRS_3"/><Physical id="PRS_7"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Susana"/><Human name="Joao"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="2" task="TSK_10" start="3065" end="3110">
+
+        <PhysicalResources>
+          <Physical id="PRS_3"/><Physical id="PRS_7"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Susana"/><Human name="Joao"/><Human name="Manuel"/>
+        </HumanResources>
+      </TaskSchedule>
+    </Schedule>

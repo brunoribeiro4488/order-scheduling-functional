@@ -1,0 +1,2282 @@
+<html>
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <title id="title">
+          pj\domain\schedule\AlgorithmMS01.scala.html
+        </title>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/css/theme.default.min.css" type="text/css"/><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/js/jquery.tablesorter.min.js"></script><link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/css/bootstrap.min.css" type="text/css"/><script src="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/js/bootstrap.min.js"></script><script type="text/javascript">
+        $(document).ready(function() {$(".tablesorter").tablesorter();});
+      </script>
+        <style>
+          table.codegrid { font-family: monospace; font-size: 12px; width: auto!important; }table.statementlist { width: auto!important; font-size: 13px; } table.codegrid td { padding: 0!important; border: 0!important } table td.linenumber { width: 40px!important; } 
+        </style>
+      </head>
+      <body style="font-family: monospace;">
+        <ul class="nav nav-tabs">
+          <li>
+            <a href="#codegrid" data-toggle="tab">Codegrid</a>
+          </li>
+          <li>
+            <a href="#statementlist" data-toggle="tab">Statement List</a>
+          </li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane active" id="codegrid">
+            <pre style='font-size: 12pt; font-family: courier, monospace;'>1 <span style=''>package pj.domain.schedule
+</span>2 <span style=''>
+</span>3 <span style=''>import pj.domain.DomainError
+</span>4 <span style=''>import pj.domain.simpleTypes.SimpleTypes.{IdOrder, Result}
+</span>5 <span style=''>import pj.domain.model.{HumanResources, Order, PhysicalResources, Product, Task, TaskSchedule}
+</span>6 <span style=''>import pj.xml.XML
+</span>7 <span style=''>
+</span>8 <span style=''>object AlgorithmMS01:
+</span>9 <span style=''>
+</span>10 <span style=''>  // Starts a loop to schedule all orders, while accumulating the taskschedules created for each order, and the duration
+</span>11 <span style=''>  </span><span style='background: #AEF1AE'>def scheduleMS01</span><span style=''>(prl: List[PhysicalResources], hrl: List[HumanResources], tl: List[Task], pl: List[Product], ol: List[Order]): Result[List[TaskSchedule]] =
+</span>12 <span style=''>    // Uses foldLeft on the list of orders, which starts with an empty list of taskschedules and duration of 0
+</span>13 <span style=''>    </span><span style='background: #AEF1AE'>ol.foldLeft(Right((List.empty[TaskSchedule], 0)): Result[(List[TaskSchedule], Int)]) {
+</span>14 <span style=''></span><span style='background: #AEF1AE'>      case (acc, order) =&gt;
+</span>15 <span style=''></span><span style='background: #AEF1AE'>        for {
+</span>16 <span style=''></span><span style='background: #AEF1AE'>          (tstotal, accDuration) &lt;- acc
+</span>17 <span style=''></span><span style='background: #AEF1AE'>          // Calls the method to schedule one order, which returns and error or the tasks scheduled and the duration taken for that given order
+</span>18 <span style=''></span><span style='background: #AEF1AE'>          (newSchedules, newDuration) &lt;- scheduleOneOrder(prl, hrl, tl, pl, order, accDuration)
+</span>19 <span style=''></span><span style='background: #AEF1AE'>        } yield (newSchedules ::: tstotal, newDuration)
+</span>20 <span style=''></span><span style='background: #AEF1AE'>    }.map((list, _) =&gt; list)</span><span style=''>
+</span>21 <span style=''>
+</span>22 <span style=''>  //Starts scheduling the product in one order, first verifies if that product exists, if yes created a loop
+</span>23 <span style=''>  // for the quantity of that product needed, while accumulating the duration and tasks scheduled
+</span>24 <span style=''>  </span><span style='background: #AEF1AE'>def scheduleOneOrder</span><span style=''>(prl: List[PhysicalResources], hrl: List[HumanResources], tl: List[Task], pl: List[Product], order: Order, accumulatedDuration: Int): Result[(List[TaskSchedule], Int)] =
+</span>25 <span style=''>    //Uses a fold x times(depending on the quantity of the product in the order), to start scheduling the tasks of the given product
+</span>26 <span style=''>    </span><span style='background: #AEF1AE'>(1 to order.quantity.to).toList.foldLeft(Right((List.empty[TaskSchedule], accumulatedDuration)): Result[(List[TaskSchedule], Int)]) {
+</span>27 <span style=''></span><span style='background: #AEF1AE'>      case (acc, iter) =&gt;
+</span>28 <span style=''></span><span style='background: #AEF1AE'>        for {
+</span>29 <span style=''></span><span style='background: #AEF1AE'>          (accumulatedSchedules, accumulatedDuration) &lt;- acc
+</span>30 <span style=''></span><span style='background: #AEF1AE'>          (taskSchedules, newAccumulatedDuration) &lt;- scheduleTasksProduct(prl, hrl, tl, order.product, order.idOrder.to, accumulatedDuration, iter)
+</span>31 <span style=''></span><span style='background: #AEF1AE'>          //Each iteration of the fold accumulates the tasks schedules generated and the duration to execute the given tasks
+</span>32 <span style=''></span><span style='background: #AEF1AE'>        } yield (accumulatedSchedules ++ taskSchedules, newAccumulatedDuration)
+</span>33 <span style=''></span><span style='background: #AEF1AE'>      //Returns a tuple with the given list of task schedules and the duration for to execute them
+</span>34 <span style=''></span><span style='background: #AEF1AE'>      //Because foldLeft builds the taskSchedule List of each order in the reverse order, we use a .reverse to restore the correct order
+</span>35 <span style=''></span><span style='background: #AEF1AE'>    }.map { case (taskSchedules, finalDuration) =&gt;
+</span>36 <span style=''></span><span style='background: #AEF1AE'>      (taskSchedules.reverse, finalDuration)
+</span>37 <span style=''></span><span style='background: #AEF1AE'>    }</span><span style=''>
+</span>38 <span style=''>
+</span>39 <span style=''>
+</span>40 <span style=''>      //Loops the tasks list inside a given product, where verifies if the tasks exists, if yes, calls
+</span>41 <span style=''>  //the next method to creat a task scheduled, while accumulating the resulting task schedule and the duration of the task
+</span>42 <span style=''>  </span><span style='background: #AEF1AE'>def scheduleTasksProduct</span><span style=''>(prl: List[PhysicalResources], hrl: List[HumanResources], tl: List[Task], p: Product, orderID: String, accumulatedDuration: Int, prodNumber: Int): Result[(List[TaskSchedule], Int)] =
+</span>43 <span style=''>    //Uses a foldLeft to start scheduling the tasks of the given product unit
+</span>44 <span style=''>    </span><span style='background: #AEF1AE'>p.taskList.foldLeft(Right((List.empty[TaskSchedule], accumulatedDuration)): Result[(List[TaskSchedule], Int)]) {
+</span>45 <span style=''></span><span style='background: #AEF1AE'>      case (acc, t) =&gt;
+</span>46 <span style=''></span><span style='background: #AEF1AE'>        for {
+</span>47 <span style=''></span><span style='background: #AEF1AE'>          (tsl, time) &lt;- acc
+</span>48 <span style=''></span><span style='background: #AEF1AE'>          //Calls the method scheduleTask to create a taskschedule for that given task, and
+</span>49 <span style=''></span><span style='background: #AEF1AE'>          //accumulates on a list, as well as the duration for that given task
+</span>50 <span style=''></span><span style='background: #AEF1AE'>          ts &lt;- scheduleTask(prl, hrl, tl, t, orderID, prodNumber, time)
+</span>51 <span style=''></span><span style='background: #AEF1AE'>        } yield (ts :: tsl, time + t.duration.to)
+</span>52 <span style=''></span><span style='background: #AEF1AE'>      //Returns a tuple with the given list of task schedules for a unit of a certain product and the duration for to execute them
+</span>53 <span style=''></span><span style='background: #AEF1AE'>      //Because foldLeft builds the taskSchedule List of product unit in the reverse order, we use a .reverse to restore the correct order
+</span>54 <span style=''></span><span style='background: #AEF1AE'>    }.map { case (tsl, finalDuration) =&gt;
+</span>55 <span style=''></span><span style='background: #AEF1AE'>      (tsl.reverse, finalDuration)
+</span>56 <span style=''></span><span style='background: #AEF1AE'>    }</span><span style=''>
+</span>57 <span style=''>
+</span>58 <span style=''>
+</span>59 <span style=''>  // This method loops the resourceList in a task, verifies if the given physical and human resources exist,
+</span>60 <span style=''>  // and tries to find a suitable one to use, the loop ends when an error is found or all physical resources inside a task were attributed
+</span>61 <span style=''>  // to a human resource
+</span>62 <span style=''>  </span><span style='background: #AEF1AE'>def scheduleTask</span><span style=''>(prl: List[PhysicalResources], hrl: List[HumanResources],tl: List[Task], task: Task, orderID: String, productNumber: Int, start: Int): Result[TaskSchedule] =
+</span>63 <span style=''>    // Uses a foldleft that starts with an empty list of resources and human resources
+</span>64 <span style=''>    </span><span style='background: #AEF1AE'>task.resourceList.foldLeft[Result[(List[PhysicalResources], List[HumanResources])]](Right((List.empty, List.empty))) {
+</span>65 <span style=''></span><span style='background: #AEF1AE'>      case (acc, pr) =&gt;
+</span>66 <span style=''></span><span style='background: #AEF1AE'>        for {
+</span>67 <span style=''></span><span style='background: #AEF1AE'>          (prlf, hrlf) &lt;- acc
+</span>68 <span style=''></span><span style='background: #AEF1AE'>          //First its created a list with the physical resources that havent been used
+</span>69 <span style=''></span><span style='background: #AEF1AE'>          // then a find is used to look for one resource that can be used for the given task
+</span>70 <span style=''></span><span style='background: #AEF1AE'>          newPhysicalResources = prl.filterNot(pr1 =&gt; prlf.exists(_.id == pr1.id))
+</span>71 <span style=''></span><span style='background: #AEF1AE'>          pr1 &lt;- newPhysicalResources.find(_.tipo.compare(pr.to)).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))
+</span>72 <span style=''></span><span style='background: #AEF1AE'>          //The same logic is applied for human resources
+</span>73 <span style=''></span><span style='background: #AEF1AE'>          newHumanResources = hrl.filterNot(hr =&gt; hrlf.exists(_.id == hr.id))
+</span>74 <span style=''></span><span style='background: #AEF1AE'>          hr &lt;- newHumanResources.find(_.tipo.exists(_.compare(pr.to))).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))
+</span>75 <span style=''></span><span style='background: #AEF1AE'>        } yield (pr1 :: prlf, hr :: hrlf)
+</span>76 <span style=''></span><span style='background: #AEF1AE'>      // In the end a flatMap is used to return either an error, or a TaskSchedule for the given task
+</span>77 <span style=''></span><span style='background: #AEF1AE'>      //Because foldLeft builds the human and physical resource List in the reverse order, we use a .reverse to restore the correct order
+</span>78 <span style=''></span><span style='background: #AEF1AE'>    }.flatMap { case (prList, hrList) =&gt;
+</span>79 <span style=''></span><span style='background: #AEF1AE'>      TaskSchedule.from(orderID, productNumber, task.id.to, start, start + task.duration.to, prList.reverse, hrList.reverse)
+</span>80 <span style=''></span><span style='background: #AEF1AE'>    }</span><span style=''>
+</span></pre>
+          </div>
+          <div class="tab-pane" id="statementlist">
+            <table cellspacing="0" cellpadding="0" class="table statementlist">
+      <tr>
+        <th>Line</th>
+        <th>Stmt Id</th>
+        <th>Pos</th>
+        <th>Tree</th>
+        <th>Symbol</th>
+        <th>Tests</th>
+        <th>Code</th>
+      </tr><tr>
+        <td>
+          11
+        </td>
+        <td>
+          330
+        </td>
+        <td>
+          386
+          -
+          402
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          scheduleMS01
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def scheduleMS01
+        </td>
+      </tr><tr>
+        <td>
+          13
+        </td>
+        <td>
+          71
+        </td>
+        <td>
+          659
+          -
+          1135
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          foldLeft
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ol.foldLeft(Right((List.empty[TaskSchedule], 0)): Result[(List[TaskSchedule], Int)]) {\r\n      case (acc, order) =&gt;\r\n        for {\r\n          (tstotal, accDuration) &lt;- acc\r\n          // Calls the method to schedule one order, which returns and error or the tasks scheduled and the duration taken for that given order\r\n          (newSchedules, newDuration) &lt;- scheduleOneOrder(prl, hrl, tl, pl, order, accDuration)\r\n        } yield (newSchedules ::: tstotal, newDuration)\r\n    }
+        </td>
+      </tr><tr>
+        <td>
+          13
+        </td>
+        <td>
+          546
+        </td>
+        <td>
+          671
+          -
+          676
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          13
+        </td>
+        <td>
+          93
+        </td>
+        <td>
+          678
+          -
+          688
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          empty
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          List.empty
+        </td>
+      </tr><tr>
+        <td>
+          13
+        </td>
+        <td>
+          329
+        </td>
+        <td>
+          678
+          -
+          682
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          List
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          List
+        </td>
+      </tr><tr>
+        <td>
+          14
+        </td>
+        <td>
+          547
+        </td>
+        <td>
+          771
+          -
+          1128
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n        for {\r\n          (tstotal, accDuration) &lt;- acc\r\n          // Calls the method to schedule one order, which returns and error or the tasks scheduled and the duration taken for that given order\r\n          (newSchedules, newDuration) &lt;- scheduleOneOrder(prl, hrl, tl, pl, order, accDuration)\r\n        } yield (newSchedules ::: tstotal, newDuration)
+        </td>
+      </tr><tr>
+        <td>
+          15
+        </td>
+        <td>
+          473
+        </td>
+        <td>
+          783
+          -
+          1128
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for {\r\n          (tstotal, accDuration) &lt;- acc\r\n          // Calls the method to schedule one order, which returns and error or the tasks scheduled and the duration taken for that given order\r\n          (newSchedules, newDuration) &lt;- scheduleOneOrder(prl, hrl, tl, pl, order, accDuration)\r\n        } yield (newSchedules ::: tstotal, newDuration)
+        </td>
+      </tr><tr>
+        <td>
+          18
+        </td>
+        <td>
+          134
+        </td>
+        <td>
+          1017
+          -
+          1071
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          scheduleOneOrder
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduleOneOrder(prl, hrl, tl, pl, order, accDuration)
+        </td>
+      </tr><tr>
+        <td>
+          18
+        </td>
+        <td>
+          65
+        </td>
+        <td>
+          986
+          -
+          1128
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (newSchedules, newDuration) &lt;- scheduleOneOrder(prl, hrl, tl, pl, order, accDuration)\r\n        } yield (newSchedules ::: tstotal, newDuration)
+        </td>
+      </tr><tr>
+        <td>
+          18
+        </td>
+        <td>
+          241
+        </td>
+        <td>
+          986
+          -
+          1128
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (newSchedules, newDuration) &lt;- scheduleOneOrder(prl, hrl, tl, pl, order, accDuration)\r\n        } yield (newSchedules ::: tstotal, newDuration)
+        </td>
+      </tr><tr>
+        <td>
+          19
+        </td>
+        <td>
+          286
+        </td>
+        <td>
+          1089
+          -
+          1128
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (newSchedules ::: tstotal, newDuration)
+        </td>
+      </tr><tr>
+        <td>
+          19
+        </td>
+        <td>
+          506
+        </td>
+        <td>
+          1090
+          -
+          1114
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          :::
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          newSchedules ::: tstotal
+        </td>
+      </tr><tr>
+        <td>
+          20
+        </td>
+        <td>
+          283
+        </td>
+        <td>
+          659
+          -
+          1158
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ol.foldLeft(Right((List.empty[TaskSchedule], 0)): Result[(List[TaskSchedule], Int)]) {\r\n      case (acc, order) =&gt;\r\n        for {\r\n          (tstotal, accDuration) &lt;- acc\r\n          // Calls the method to schedule one order, which returns and error or the tasks scheduled and the duration taken for that given order\r\n          (newSchedules, newDuration) &lt;- scheduleOneOrder(prl, hrl, tl, pl, order, accDuration)\r\n        } yield (newSchedules ::: tstotal, newDuration)\r\n    }.map((list, _) =&gt; list)
+        </td>
+      </tr><tr>
+        <td>
+          24
+        </td>
+        <td>
+          481
+        </td>
+        <td>
+          1373
+          -
+          1393
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          scheduleOneOrder
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def scheduleOneOrder
+        </td>
+      </tr><tr>
+        <td>
+          26
+        </td>
+        <td>
+          68
+        </td>
+        <td>
+          1743
+          -
+          1748
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          26
+        </td>
+        <td>
+          124
+        </td>
+        <td>
+          1703
+          -
+          1704
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          intWrapper
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          1
+        </td>
+      </tr><tr>
+        <td>
+          26
+        </td>
+        <td>
+          426
+        </td>
+        <td>
+          1750
+          -
+          1754
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          List
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          List
+        </td>
+      </tr><tr>
+        <td>
+          26
+        </td>
+        <td>
+          276
+        </td>
+        <td>
+          1702
+          -
+          1733
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          toList
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (1 to order.quantity.to).toList
+        </td>
+      </tr><tr>
+        <td>
+          26
+        </td>
+        <td>
+          264
+        </td>
+        <td>
+          1703
+          -
+          1725
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          1 to order.quantity.to
+        </td>
+      </tr><tr>
+        <td>
+          26
+        </td>
+        <td>
+          509
+        </td>
+        <td>
+          1708
+          -
+          1725
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          order.quantity.to
+        </td>
+      </tr><tr>
+        <td>
+          26
+        </td>
+        <td>
+          347
+        </td>
+        <td>
+          1750
+          -
+          1760
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          empty
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          List.empty
+        </td>
+      </tr><tr>
+        <td>
+          26
+        </td>
+        <td>
+          475
+        </td>
+        <td>
+          1702
+          -
+          2540
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          foldLeft
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (1 to order.quantity.to).toList.foldLeft(Right((List.empty[TaskSchedule], accumulatedDuration)): Result[(List[TaskSchedule], Int)]) {\r\n      case (acc, iter) =&gt;\r\n        for {\r\n          (accumulatedSchedules, accumulatedDuration) &lt;- acc\r\n          (taskSchedules, newAccumulatedDuration) &lt;- scheduleTasksProduct(prl, hrl, tl, order.product, order.idOrder.to, accumulatedDuration, iter)\r\n          //Each iteration of the fold accumulates the tasks schedules generated and the duration to execute the given tasks\r\n        } yield (accumulatedSchedules ++ taskSchedules, newAccumulatedDuration)\r\n      //Returns a tuple with the given list of task schedules and the duration for to execute them\r\n      //Because foldLeft builds the taskSchedule List of each order in the reverse order, we use a .reverse to restore the correct order\r\n    }
+        </td>
+      </tr><tr>
+        <td>
+          27
+        </td>
+        <td>
+          462
+        </td>
+        <td>
+          1860
+          -
+          2295
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n        for {\r\n          (accumulatedSchedules, accumulatedDuration) &lt;- acc\r\n          (taskSchedules, newAccumulatedDuration) &lt;- scheduleTasksProduct(prl, hrl, tl, order.product, order.idOrder.to, accumulatedDuration, iter)\r\n          //Each iteration of the fold accumulates the tasks schedules generated and the duration to execute the given tasks\r\n        } yield (accumulatedSchedules ++ taskSchedules, newAccumulatedDuration)
+        </td>
+      </tr><tr>
+        <td>
+          28
+        </td>
+        <td>
+          85
+        </td>
+        <td>
+          1872
+          -
+          2295
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for {\r\n          (accumulatedSchedules, accumulatedDuration) &lt;- acc\r\n          (taskSchedules, newAccumulatedDuration) &lt;- scheduleTasksProduct(prl, hrl, tl, order.product, order.idOrder.to, accumulatedDuration, iter)\r\n          //Each iteration of the fold accumulates the tasks schedules generated and the duration to execute the given tasks\r\n        } yield (accumulatedSchedules ++ taskSchedules, newAccumulatedDuration)
+        </td>
+      </tr><tr>
+        <td>
+          30
+        </td>
+        <td>
+          470
+        </td>
+        <td>
+          1951
+          -
+          2295
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (taskSchedules, newAccumulatedDuration) &lt;- scheduleTasksProduct(prl, hrl, tl, order.product, order.idOrder.to, accumulatedDuration, iter)\r\n          //Each iteration of the fold accumulates the tasks schedules generated and the duration to execute the given tasks\r\n        } yield (accumulatedSchedules ++ taskSchedules, newAccumulatedDuration)
+        </td>
+      </tr><tr>
+        <td>
+          30
+        </td>
+        <td>
+          72
+        </td>
+        <td>
+          1951
+          -
+          2295
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (taskSchedules, newAccumulatedDuration) &lt;- scheduleTasksProduct(prl, hrl, tl, order.product, order.idOrder.to, accumulatedDuration, iter)\r\n          //Each iteration of the fold accumulates the tasks schedules generated and the duration to execute the given tasks\r\n        } yield (accumulatedSchedules ++ taskSchedules, newAccumulatedDuration)
+        </td>
+      </tr><tr>
+        <td>
+          30
+        </td>
+        <td>
+          266
+        </td>
+        <td>
+          1994
+          -
+          2088
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          scheduleTasksProduct
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduleTasksProduct(prl, hrl, tl, order.product, order.idOrder.to, accumulatedDuration, iter)
+        </td>
+      </tr><tr>
+        <td>
+          30
+        </td>
+        <td>
+          152
+        </td>
+        <td>
+          2044
+          -
+          2060
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          order.idOrder.to
+        </td>
+      </tr><tr>
+        <td>
+          32
+        </td>
+        <td>
+          540
+        </td>
+        <td>
+          2233
+          -
+          2270
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          ++
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          accumulatedSchedules ++ taskSchedules
+        </td>
+      </tr><tr>
+        <td>
+          32
+        </td>
+        <td>
+          278
+        </td>
+        <td>
+          2232
+          -
+          2295
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (accumulatedSchedules ++ taskSchedules, newAccumulatedDuration)
+        </td>
+      </tr><tr>
+        <td>
+          35
+        </td>
+        <td>
+          113
+        </td>
+        <td>
+          2583
+          -
+          2631
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n      (taskSchedules.reverse, finalDuration)
+        </td>
+      </tr><tr>
+        <td>
+          35
+        </td>
+        <td>
+          82
+        </td>
+        <td>
+          1702
+          -
+          2638
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (1 to order.quantity.to).toList.foldLeft(Right((List.empty[TaskSchedule], accumulatedDuration)): Result[(List[TaskSchedule], Int)]) {\r\n      case (acc, iter) =&gt;\r\n        for {\r\n          (accumulatedSchedules, accumulatedDuration) &lt;- acc\r\n          (taskSchedules, newAccumulatedDuration) &lt;- scheduleTasksProduct(prl, hrl, tl, order.product, order.idOrder.to, accumulatedDuration, iter)\r\n          //Each iteration of the fold accumulates the tasks schedules generated and the duration to execute the given tasks\r\n        } yield (accumulatedSchedules ++ taskSchedules, newAccumulatedDuration)\r\n      //Returns a tuple with the given list of task schedules and the duration for to execute them\r\n      //Because foldLeft builds the taskSchedule List of each order in the reverse order, we use a .reverse to restore the correct order\r\n    }.map { case (taskSchedules, finalDuration) =&gt;\r\n      (taskSchedules.reverse, finalDuration)\r\n    }
+        </td>
+      </tr><tr>
+        <td>
+          36
+        </td>
+        <td>
+          327
+        </td>
+        <td>
+          2594
+          -
+          2615
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          reverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskSchedules.reverse
+        </td>
+      </tr><tr>
+        <td>
+          42
+        </td>
+        <td>
+          430
+        </td>
+        <td>
+          2874
+          -
+          2898
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          scheduleTasksProduct
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def scheduleTasksProduct
+        </td>
+      </tr><tr>
+        <td>
+          44
+        </td>
+        <td>
+          122
+        </td>
+        <td>
+          3165
+          -
+          3923
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          foldLeft
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          p.taskList.foldLeft(Right((List.empty[TaskSchedule], accumulatedDuration)): Result[(List[TaskSchedule], Int)]) {\r\n      case (acc, t) =&gt;\r\n        for {\r\n          (tsl, time) &lt;- acc\r\n          //Calls the method scheduleTask to create a taskschedule for that given task, and\r\n          //accumulates on a list, as well as the duration for that given task\r\n          ts &lt;- scheduleTask(prl, hrl, tl, t, orderID, prodNumber, time)\r\n        } yield (ts :: tsl, time + t.duration.to)\r\n      //Returns a tuple with the given list of task schedules for a unit of a certain product and the duration for to execute them\r\n      //Because foldLeft builds the taskSchedule List of product unit in the reverse order, we use a .reverse to restore the correct order\r\n    }
+        </td>
+      </tr><tr>
+        <td>
+          44
+        </td>
+        <td>
+          528
+        </td>
+        <td>
+          3185
+          -
+          3190
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          44
+        </td>
+        <td>
+          58
+        </td>
+        <td>
+          3192
+          -
+          3202
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          empty
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          List.empty
+        </td>
+      </tr><tr>
+        <td>
+          44
+        </td>
+        <td>
+          306
+        </td>
+        <td>
+          3192
+          -
+          3196
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          List
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          List
+        </td>
+      </tr><tr>
+        <td>
+          45
+        </td>
+        <td>
+          518
+        </td>
+        <td>
+          3299
+          -
+          3644
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n        for {\r\n          (tsl, time) &lt;- acc\r\n          //Calls the method scheduleTask to create a taskschedule for that given task, and\r\n          //accumulates on a list, as well as the duration for that given task\r\n          ts &lt;- scheduleTask(prl, hrl, tl, t, orderID, prodNumber, time)\r\n        } yield (ts :: tsl, time + t.duration.to)
+        </td>
+      </tr><tr>
+        <td>
+          46
+        </td>
+        <td>
+          463
+        </td>
+        <td>
+          3311
+          -
+          3644
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for {\r\n          (tsl, time) &lt;- acc\r\n          //Calls the method scheduleTask to create a taskschedule for that given task, and\r\n          //accumulates on a list, as well as the duration for that given task\r\n          ts &lt;- scheduleTask(prl, hrl, tl, t, orderID, prodNumber, time)\r\n        } yield (ts :: tsl, time + t.duration.to)
+        </td>
+      </tr><tr>
+        <td>
+          50
+        </td>
+        <td>
+          319
+        </td>
+        <td>
+          3531
+          -
+          3644
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ts &lt;- scheduleTask(prl, hrl, tl, t, orderID, prodNumber, time)\r\n        } yield (ts :: tsl, time + t.duration.to)
+        </td>
+      </tr><tr>
+        <td>
+          50
+        </td>
+        <td>
+          103
+        </td>
+        <td>
+          3537
+          -
+          3593
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          scheduleTask
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          scheduleTask(prl, hrl, tl, t, orderID, prodNumber, time)
+        </td>
+      </tr><tr>
+        <td>
+          50
+        </td>
+        <td>
+          21
+        </td>
+        <td>
+          3531
+          -
+          3644
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ts &lt;- scheduleTask(prl, hrl, tl, t, orderID, prodNumber, time)\r\n        } yield (ts :: tsl, time + t.duration.to)
+        </td>
+      </tr><tr>
+        <td>
+          51
+        </td>
+        <td>
+          256
+        </td>
+        <td>
+          3630
+          -
+          3643
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          t.duration.to
+        </td>
+      </tr><tr>
+        <td>
+          51
+        </td>
+        <td>
+          484
+        </td>
+        <td>
+          3612
+          -
+          3621
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          ::
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ts :: tsl
+        </td>
+      </tr><tr>
+        <td>
+          54
+        </td>
+        <td>
+          268
+        </td>
+        <td>
+          3165
+          -
+          4001
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          p.taskList.foldLeft(Right((List.empty[TaskSchedule], accumulatedDuration)): Result[(List[TaskSchedule], Int)]) {\r\n      case (acc, t) =&gt;\r\n        for {\r\n          (tsl, time) &lt;- acc\r\n          //Calls the method scheduleTask to create a taskschedule for that given task, and\r\n          //accumulates on a list, as well as the duration for that given task\r\n          ts &lt;- scheduleTask(prl, hrl, tl, t, orderID, prodNumber, time)\r\n        } yield (ts :: tsl, time + t.duration.to)\r\n      //Returns a tuple with the given list of task schedules for a unit of a certain product and the duration for to execute them\r\n      //Because foldLeft builds the taskSchedule List of product unit in the reverse order, we use a .reverse to restore the correct order\r\n    }.map { case (tsl, finalDuration) =&gt;\r\n      (tsl.reverse, finalDuration)\r\n    }
+        </td>
+      </tr><tr>
+        <td>
+          54
+        </td>
+        <td>
+          60
+        </td>
+        <td>
+          3956
+          -
+          3994
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n      (tsl.reverse, finalDuration)
+        </td>
+      </tr><tr>
+        <td>
+          55
+        </td>
+        <td>
+          275
+        </td>
+        <td>
+          3967
+          -
+          3978
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          reverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          tsl.reverse
+        </td>
+      </tr><tr>
+        <td>
+          62
+        </td>
+        <td>
+          403
+        </td>
+        <td>
+          4285
+          -
+          4301
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          scheduleTask
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def scheduleTask
+        </td>
+      </tr><tr>
+        <td>
+          64
+        </td>
+        <td>
+          469
+        </td>
+        <td>
+          4636
+          -
+          4641
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          64
+        </td>
+        <td>
+          104
+        </td>
+        <td>
+          4552
+          -
+          5698
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          foldLeft
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          task.resourceList.foldLeft[Result[(List[PhysicalResources], List[HumanResources])]](Right((List.empty, List.empty))) {\r\n      case (acc, pr) =&gt;\r\n        for {\r\n          (prlf, hrlf) &lt;- acc\r\n          //First its created a list with the physical resources that havent been used\r\n          // then a find is used to look for one resource that can be used for the given task\r\n          newPhysicalResources = prl.filterNot(pr1 =&gt; prlf.exists(_.id == pr1.id))\r\n          pr1 &lt;- newPhysicalResources.find(_.tipo.compare(pr.to)).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n          //The same logic is applied for human resources\r\n          newHumanResources = hrl.filterNot(hr =&gt; hrlf.exists(_.id == hr.id))\r\n          hr &lt;- newHumanResources.find(_.tipo.exists(_.compare(pr.to))).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n        } yield (pr1 :: prlf, hr :: hrlf)\r\n      // In the end a flatMap is used to return either an error, or a TaskSchedule for the given task\r\n      //Because foldLeft builds the human and physical resource List in the reverse order, we use a .reverse to restore the correct order\r\n    }
+        </td>
+      </tr><tr>
+        <td>
+          64
+        </td>
+        <td>
+          259
+        </td>
+        <td>
+          4643
+          -
+          4647
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          List
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          List
+        </td>
+      </tr><tr>
+        <td>
+          64
+        </td>
+        <td>
+          279
+        </td>
+        <td>
+          4655
+          -
+          4665
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          empty
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          List.empty
+        </td>
+      </tr><tr>
+        <td>
+          64
+        </td>
+        <td>
+          9
+        </td>
+        <td>
+          4643
+          -
+          4653
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          empty
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          List.empty
+        </td>
+      </tr><tr>
+        <td>
+          64
+        </td>
+        <td>
+          520
+        </td>
+        <td>
+          4655
+          -
+          4659
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          List
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          List
+        </td>
+      </tr><tr>
+        <td>
+          65
+        </td>
+        <td>
+          52
+        </td>
+        <td>
+          4693
+          -
+          5449
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n        for {\r\n          (prlf, hrlf) &lt;- acc\r\n          //First its created a list with the physical resources that havent been used\r\n          // then a find is used to look for one resource that can be used for the given task\r\n          newPhysicalResources = prl.filterNot(pr1 =&gt; prlf.exists(_.id == pr1.id))\r\n          pr1 &lt;- newPhysicalResources.find(_.tipo.compare(pr.to)).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n          //The same logic is applied for human resources\r\n          newHumanResources = hrl.filterNot(hr =&gt; hrlf.exists(_.id == hr.id))\r\n          hr &lt;- newHumanResources.find(_.tipo.exists(_.compare(pr.to))).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n        } yield (pr1 :: prlf, hr :: hrlf)
+        </td>
+      </tr><tr>
+        <td>
+          66
+        </td>
+        <td>
+          43
+        </td>
+        <td>
+          4705
+          -
+          5449
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for {\r\n          (prlf, hrlf) &lt;- acc\r\n          //First its created a list with the physical resources that havent been used\r\n          // then a find is used to look for one resource that can be used for the given task\r\n          newPhysicalResources = prl.filterNot(pr1 =&gt; prlf.exists(_.id == pr1.id))\r\n          pr1 &lt;- newPhysicalResources.find(_.tipo.compare(pr.to)).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n          //The same logic is applied for human resources\r\n          newHumanResources = hrl.filterNot(hr =&gt; hrlf.exists(_.id == hr.id))\r\n          hr &lt;- newHumanResources.find(_.tipo.exists(_.compare(pr.to))).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n        } yield (pr1 :: prlf, hr :: hrlf)
+        </td>
+      </tr><tr>
+        <td>
+          67
+        </td>
+        <td>
+          432
+        </td>
+        <td>
+          4722
+          -
+          5008
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          (prlf, hrlf) &lt;- acc\r\n          //First its created a list with the physical resources that havent been used\r\n          // then a find is used to look for one resource that can be used for the given task\r\n          newPhysicalResources = prl.filterNot(pr1 =&gt; prlf.exists(_.id == pr1.id))
+        </td>
+      </tr><tr>
+        <td>
+          70
+        </td>
+        <td>
+          313
+        </td>
+        <td>
+          4959
+          -
+          5008
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          filterNot
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prl.filterNot(pr1 =&gt; prlf.exists(_.id == pr1.id))
+        </td>
+      </tr><tr>
+        <td>
+          70
+        </td>
+        <td>
+          471
+        </td>
+        <td>
+          4936
+          -
+          5008
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          newPhysicalResources = prl.filterNot(pr1 =&gt; prlf.exists(_.id == pr1.id))
+        </td>
+      </tr><tr>
+        <td>
+          70
+        </td>
+        <td>
+          112
+        </td>
+        <td>
+          4980
+          -
+          5007
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prlf.exists(_.id == pr1.id)
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          451
+        </td>
+        <td>
+          5068
+          -
+          5073
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr.to
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          11
+        </td>
+        <td>
+          5020
+          -
+          5273
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr1 &lt;- newPhysicalResources.find(_.tipo.compare(pr.to)).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n          //The same logic is applied for human resources\r\n          newHumanResources = hrl.filterNot(hr =&gt; hrlf.exists(_.id == hr.id))
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          521
+        </td>
+        <td>
+          5027
+          -
+          5135
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          toRight
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          newPhysicalResources.find(_.tipo.compare(pr.to)).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          297
+        </td>
+        <td>
+          5020
+          -
+          5449
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr1 &lt;- newPhysicalResources.find(_.tipo.compare(pr.to)).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n          //The same logic is applied for human resources\r\n          newHumanResources = hrl.filterNot(hr =&gt; hrlf.exists(_.id == hr.id))\r\n          hr &lt;- newHumanResources.find(_.tipo.exists(_.compare(pr.to))).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n        } yield (pr1 :: prlf, hr :: hrlf)
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          252
+        </td>
+        <td>
+          5020
+          -
+          5449
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr1 &lt;- newPhysicalResources.find(_.tipo.compare(pr.to)).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n          //The same logic is applied for human resources\r\n          newHumanResources = hrl.filterNot(hr =&gt; hrlf.exists(_.id == hr.id))\r\n          hr &lt;- newHumanResources.find(_.tipo.exists(_.compare(pr.to))).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n        } yield (pr1 :: prlf, hr :: hrlf)
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          210
+        </td>
+        <td>
+          5116
+          -
+          5126
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          task.id.to
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          114
+        </td>
+        <td>
+          5128
+          -
+          5133
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr.to
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          45
+        </td>
+        <td>
+          5053
+          -
+          5074
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          compare
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.tipo.compare(pr.to)
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          305
+        </td>
+        <td>
+          5027
+          -
+          5075
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          find
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          newPhysicalResources.find(_.tipo.compare(pr.to))
+        </td>
+      </tr><tr>
+        <td>
+          73
+        </td>
+        <td>
+          498
+        </td>
+        <td>
+          5226
+          -
+          5273
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          filterNot
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hrl.filterNot(hr =&gt; hrlf.exists(_.id == hr.id))
+        </td>
+      </tr><tr>
+        <td>
+          73
+        </td>
+        <td>
+          255
+        </td>
+        <td>
+          5246
+          -
+          5272
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hrlf.exists(_.id == hr.id)
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          77
+        </td>
+        <td>
+          5314
+          -
+          5345
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.tipo.exists(_.compare(pr.to))
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          454
+        </td>
+        <td>
+          5328
+          -
+          5344
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          compare
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.compare(pr.to)
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          307
+        </td>
+        <td>
+          5291
+          -
+          5346
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          find
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          newHumanResources.find(_.tipo.exists(_.compare(pr.to)))
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          537
+        </td>
+        <td>
+          5291
+          -
+          5406
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          toRight
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          newHumanResources.find(_.tipo.exists(_.compare(pr.to))).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          109
+        </td>
+        <td>
+          5387
+          -
+          5397
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          task.id.to
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          31
+        </td>
+        <td>
+          5285
+          -
+          5449
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr &lt;- newHumanResources.find(_.tipo.exists(_.compare(pr.to))).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n        } yield (pr1 :: prlf, hr :: hrlf)
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          228
+        </td>
+        <td>
+          5338
+          -
+          5343
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr.to
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          500
+        </td>
+        <td>
+          5399
+          -
+          5404
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr.to
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          413
+        </td>
+        <td>
+          5285
+          -
+          5449
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr &lt;- newHumanResources.find(_.tipo.exists(_.compare(pr.to))).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n        } yield (pr1 :: prlf, hr :: hrlf)
+        </td>
+      </tr><tr>
+        <td>
+          75
+        </td>
+        <td>
+          244
+        </td>
+        <td>
+          5425
+          -
+          5436
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          ::
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr1 :: prlf
+        </td>
+      </tr><tr>
+        <td>
+          75
+        </td>
+        <td>
+          33
+        </td>
+        <td>
+          5438
+          -
+          5448
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          ::
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hr :: hrlf
+        </td>
+      </tr><tr>
+        <td>
+          78
+        </td>
+        <td>
+          35
+        </td>
+        <td>
+          5731
+          -
+          5859
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n      TaskSchedule.from(orderID, productNumber, task.id.to, start, start + task.duration.to, prList.reverse, hrList.reverse)
+        </td>
+      </tr><tr>
+        <td>
+          78
+        </td>
+        <td>
+          321
+        </td>
+        <td>
+          4552
+          -
+          5866
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          task.resourceList.foldLeft[Result[(List[PhysicalResources], List[HumanResources])]](Right((List.empty, List.empty))) {\r\n      case (acc, pr) =&gt;\r\n        for {\r\n          (prlf, hrlf) &lt;- acc\r\n          //First its created a list with the physical resources that havent been used\r\n          // then a find is used to look for one resource that can be used for the given task\r\n          newPhysicalResources = prl.filterNot(pr1 =&gt; prlf.exists(_.id == pr1.id))\r\n          pr1 &lt;- newPhysicalResources.find(_.tipo.compare(pr.to)).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n          //The same logic is applied for human resources\r\n          newHumanResources = hrl.filterNot(hr =&gt; hrlf.exists(_.id == hr.id))\r\n          hr &lt;- newHumanResources.find(_.tipo.exists(_.compare(pr.to))).toRight(DomainError.ResourceUnavailable(task.id.to, pr.to))\r\n        } yield (pr1 :: prlf, hr :: hrlf)\r\n      // In the end a flatMap is used to return either an error, or a TaskSchedule for the given task\r\n      //Because foldLeft builds the human and physical resource List in the reverse order, we use a .reverse to restore the correct order\r\n    }.flatMap { case (prList, hrList) =&gt;\r\n      TaskSchedule.from(orderID, productNumber, task.id.to, start, start + task.duration.to, prList.reverse, hrList.reverse)\r\n    }
+        </td>
+      </tr><tr>
+        <td>
+          79
+        </td>
+        <td>
+          98
+        </td>
+        <td>
+          5810
+          -
+          5826
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          task.duration.to
+        </td>
+      </tr><tr>
+        <td>
+          79
+        </td>
+        <td>
+          456
+        </td>
+        <td>
+          5741
+          -
+          5859
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          TaskSchedule.from(orderID, productNumber, task.id.to, start, start + task.duration.to, prList.reverse, hrList.reverse)
+        </td>
+      </tr><tr>
+        <td>
+          79
+        </td>
+        <td>
+          488
+        </td>
+        <td>
+          5828
+          -
+          5842
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          reverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prList.reverse
+        </td>
+      </tr><tr>
+        <td>
+          79
+        </td>
+        <td>
+          246
+        </td>
+        <td>
+          5844
+          -
+          5858
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          reverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          hrList.reverse
+        </td>
+      </tr><tr>
+        <td>
+          79
+        </td>
+        <td>
+          206
+        </td>
+        <td>
+          5783
+          -
+          5793
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          task.id.to
+        </td>
+      </tr>
+    </table>
+          </div>
+        </div>
+      </body>
+    </html>

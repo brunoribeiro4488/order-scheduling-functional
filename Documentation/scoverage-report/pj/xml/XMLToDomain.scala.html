@@ -1,0 +1,2543 @@
+<html>
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <title id="title">
+          pj\xml\XMLToDomain.scala.html
+        </title>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/css/theme.default.min.css" type="text/css"/><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/js/jquery.tablesorter.min.js"></script><link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/css/bootstrap.min.css" type="text/css"/><script src="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/js/bootstrap.min.js"></script><script type="text/javascript">
+        $(document).ready(function() {$(".tablesorter").tablesorter();});
+      </script>
+        <style>
+          table.codegrid { font-family: monospace; font-size: 12px; width: auto!important; }table.statementlist { width: auto!important; font-size: 13px; } table.codegrid td { padding: 0!important; border: 0!important } table td.linenumber { width: 40px!important; } 
+        </style>
+      </head>
+      <body style="font-family: monospace;">
+        <ul class="nav nav-tabs">
+          <li>
+            <a href="#codegrid" data-toggle="tab">Codegrid</a>
+          </li>
+          <li>
+            <a href="#statementlist" data-toggle="tab">Statement List</a>
+          </li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane active" id="codegrid">
+            <pre style='font-size: 12pt; font-family: courier, monospace;'>1 <span style=''>package pj.xml
+</span>2 <span style=''>
+</span>3 <span style=''>import pj.domain.*
+</span>4 <span style=''>import pj.domain.model.*
+</span>5 <span style=''>import pj.xml.XML
+</span>6 <span style=''>
+</span>7 <span style=''>import scala.xml.{Elem, Node}
+</span>8 <span style=''>
+</span>9 <span style=''>
+</span>10 <span style=''>object XMLToDomain:
+</span>11 <span style=''>
+</span>12 <span style=''> 
+</span>13 <span style=''>  </span><span style='background: #AEF1AE'>def createPhysicalResources</span><span style=''>(xml: Elem): Result[List[PhysicalResources]] =
+</span>14 <span style=''>    val prs = </span><span style='background: #AEF1AE'>xml \ &quot;PhysicalResources&quot; \ &quot;Physical&quot;</span><span style=''>
+</span>15 <span style=''>    val prdl = </span><span style='background: #AEF1AE'>XML.traverse(prs, createPhysicalResource)</span><span style=''>
+</span>16 <span style=''>    prdl
+</span>17 <span style=''>
+</span>18 <span style=''>
+</span>19 <span style=''>  </span><span style='background: #AEF1AE'>private def createPhysicalResource</span><span style=''>(node: Node): Result[PhysicalResources] =
+</span>20 <span style=''>    </span><span style='background: #AEF1AE'>for
+</span>21 <span style=''></span><span style='background: #AEF1AE'>      idPR &lt;- XML.fromAttribute(node,&quot;id&quot;)
+</span>22 <span style=''></span><span style='background: #AEF1AE'>      tipo &lt;- XML.fromAttribute(node, &quot;type&quot;)
+</span>23 <span style=''></span><span style='background: #AEF1AE'>      pr &lt;- PhysicalResources.from(idPR, tipo)
+</span>24 <span style=''></span><span style='background: #AEF1AE'>    yield pr</span><span style=''>
+</span>25 <span style=''>
+</span>26 <span style=''>
+</span>27 <span style=''>  </span><span style='background: #AEF1AE'>def createHumanResources</span><span style=''>(xml: Elem): Result[List[HumanResources]] =
+</span>28 <span style=''>    val prs = </span><span style='background: #AEF1AE'>xml \ &quot;HumanResources&quot; \ &quot;Human&quot;</span><span style=''>
+</span>29 <span style=''>    val prdl = </span><span style='background: #AEF1AE'>XML.traverse(prs, createHumanResource)</span><span style=''>
+</span>30 <span style=''>    prdl
+</span>31 <span style=''>
+</span>32 <span style=''>
+</span>33 <span style=''>  </span><span style='background: #AEF1AE'>private def createHumanResource</span><span style=''>(node: Node): Result[HumanResources] =
+</span>34 <span style=''>    val handles = </span><span style='background: #AEF1AE'>node \ &quot;Handles&quot;</span><span style=''>
+</span>35 <span style=''>    val h = </span><span style='background: #AEF1AE'>handles.map( h =&gt; h \@ &quot;type&quot;)</span><span style=''>
+</span>36 <span style=''>
+</span>37 <span style=''>    </span><span style='background: #AEF1AE'>for
+</span>38 <span style=''></span><span style='background: #AEF1AE'>      idPR &lt;- XML.fromAttribute(node, &quot;id&quot;)
+</span>39 <span style=''></span><span style='background: #AEF1AE'>      tipo &lt;- XML.fromAttribute(node, &quot;name&quot;)
+</span>40 <span style=''></span><span style='background: #AEF1AE'>      pr &lt;- HumanResources.from(idPR, tipo,h)
+</span>41 <span style=''></span><span style='background: #AEF1AE'>    yield pr</span><span style=''>
+</span>42 <span style=''>
+</span>43 <span style=''>
+</span>44 <span style=''>  </span><span style='background: #AEF1AE'>def createTasks</span><span style=''>(xml: Elem,presourceList:List[PhysicalResources]): Result[List[Task]] =
+</span>45 <span style=''>    val ts = </span><span style='background: #AEF1AE'>xml \ &quot;Tasks&quot; \ &quot;Task&quot;</span><span style=''>
+</span>46 <span style=''>    val tl = </span><span style='background: #AEF1AE'>XML.traverse(ts, node =&gt; createTask(node, presourceList))</span><span style=''>
+</span>47 <span style=''>    tl
+</span>48 <span style=''>
+</span>49 <span style=''>
+</span>50 <span style=''>  </span><span style='background: #AEF1AE'>private def createTask</span><span style=''>(node: Node,presourceList:List[PhysicalResources]): Result[Task] =
+</span>51 <span style=''>    val pr = </span><span style='background: #AEF1AE'>node \ &quot;PhysicalResource&quot;</span><span style=''>
+</span>52 <span style=''>    val prl = </span><span style='background: #AEF1AE'>pr.map(h =&gt; h \@ &quot;type&quot;)</span><span style=''>
+</span>53 <span style=''>
+</span>54 <span style=''>    </span><span style='background: #AEF1AE'>for
+</span>55 <span style=''></span><span style='background: #AEF1AE'>      idPR &lt;- XML.fromAttribute(node, &quot;id&quot;)
+</span>56 <span style=''></span><span style='background: #AEF1AE'>      duration &lt;- XML.fromAttribute(node, &quot;time&quot;)
+</span>57 <span style=''></span><span style='background: #AEF1AE'>      _ &lt;- prl.find(t =&gt; !presourceList.exists(_.tipo.to == t)).fold(Right(()))(missing =&gt; Left(DomainError.TaskUsesNonExistentPRT(missing)))
+</span>58 <span style=''></span><span style='background: #AEF1AE'>      pr &lt;- Task.from(idPR, duration, prl.toList)
+</span>59 <span style=''></span><span style='background: #AEF1AE'>    yield pr</span><span style=''>
+</span>60 <span style=''>
+</span>61 <span style=''>  </span><span style='background: #AEF1AE'>def createProducts</span><span style=''>(xml: Elem,taskList:List[Task]): Result[List[Product]] =
+</span>62 <span style=''>    val ts = </span><span style='background: #AEF1AE'>xml \ &quot;Products&quot; \ &quot;Product&quot;</span><span style=''>
+</span>63 <span style=''>    val tl = </span><span style='background: #AEF1AE'>XML.traverse(ts, node =&gt; createProduct(node, taskList))</span><span style=''>
+</span>64 <span style=''>    tl
+</span>65 <span style=''>
+</span>66 <span style=''>
+</span>67 <span style=''>  </span><span style='background: #AEF1AE'>private def createProduct</span><span style=''>(node: Node,taskList:List[Task]): Result[Product] =
+</span>68 <span style=''>    val p = </span><span style='background: #AEF1AE'>node \ &quot;Process&quot;</span><span style=''>
+</span>69 <span style=''>    val pl = </span><span style='background: #AEF1AE'>p.map(h =&gt; h \@ &quot;tskref&quot;).toList</span><span style=''>
+</span>70 <span style=''>
+</span>71 <span style=''>    </span><span style='background: #AEF1AE'>for
+</span>72 <span style=''></span><span style='background: #AEF1AE'>      idPR &lt;- XML.fromAttribute(node, &quot;id&quot;)
+</span>73 <span style=''></span><span style='background: #AEF1AE'>      name &lt;- XML.fromAttribute(node, &quot;name&quot;)
+</span>74 <span style=''></span><span style='background: #AEF1AE'>      tasks &lt;- resolveTaskRefs(pl, taskList)
+</span>75 <span style=''></span><span style='background: #AEF1AE'>      p &lt;- Product.from(idPR, name, tasks)
+</span>76 <span style=''></span><span style='background: #AEF1AE'>    yield p</span><span style=''>
+</span>77 <span style=''>
+</span>78 <span style=''>  // Resolves taskRefs to actual Task objects
+</span>79 <span style=''>  </span><span style='background: #AEF1AE'>private def resolveTaskRefs</span><span style=''>(taskRefs: List[String], allTasks: List[Task]): Result[List[Task]] =
+</span>80 <span style=''>    val taskMap = </span><span style='background: #AEF1AE'>allTasks.map(t =&gt; t.id.to -&gt; t).toMap</span><span style=''>
+</span>81 <span style=''>
+</span>82 <span style=''>    </span><span style='background: #AEF1AE'>XML.traverse(taskRefs, ref =&gt;
+</span>83 <span style=''></span><span style='background: #AEF1AE'>      taskMap.get(ref).fold(Left(DomainError.TaskDoesNotExist(ref)))(Right(_))
+</span>84 <span style=''></span><span style='background: #AEF1AE'>    )</span><span style=''>
+</span>85 <span style=''>
+</span>86 <span style=''>  </span><span style='background: #AEF1AE'>def createOrders</span><span style=''>(xml: Elem,pl:List[Product]): Result[List[Order]] =
+</span>87 <span style=''>    val ts = </span><span style='background: #AEF1AE'>xml \ &quot;Orders&quot; \ &quot;Order&quot;</span><span style=''>
+</span>88 <span style=''>    val tl = </span><span style='background: #AEF1AE'>XML.traverse(ts, node =&gt; createOrder(node, pl))</span><span style=''>
+</span>89 <span style=''>    tl
+</span>90 <span style=''>
+</span>91 <span style=''>
+</span>92 <span style=''>  </span><span style='background: #AEF1AE'>private def createOrder</span><span style=''>(node: Node, products: List[Product]): Result[Order] =
+</span>93 <span style=''>    val processNodes = </span><span style='background: #AEF1AE'>node \ &quot;Process&quot;</span><span style=''>
+</span>94 <span style=''>
+</span>95 <span style=''>    </span><span style='background: #AEF1AE'>for
+</span>96 <span style=''></span><span style='background: #AEF1AE'>      idPR &lt;- XML.fromAttribute(node, &quot;id&quot;)
+</span>97 <span style=''></span><span style='background: #AEF1AE'>      pRefStr &lt;- XML.fromAttribute(node, &quot;prdref&quot;)
+</span>98 <span style=''></span><span style='background: #AEF1AE'>      product &lt;- products.find(_.idProduct.to == pRefStr).fold(Left(DomainError.ProductDoesNotExist(pRefStr)))(Right(_))
+</span>99 <span style=''></span><span style='background: #AEF1AE'>      quantity &lt;- XML.fromAttribute(node, &quot;quantity&quot;)
+</span>100 <span style=''></span><span style='background: #AEF1AE'>      order &lt;- Order.from(idPR, product, quantity)
+</span>101 <span style=''></span><span style='background: #AEF1AE'>    yield order</span><span style=''>
+</span></pre>
+          </div>
+          <div class="tab-pane" id="statementlist">
+            <table cellspacing="0" cellpadding="0" class="table statementlist">
+      <tr>
+        <th>Line</th>
+        <th>Stmt Id</th>
+        <th>Pos</th>
+        <th>Tree</th>
+        <th>Symbol</th>
+        <th>Tests</th>
+        <th>Code</th>
+      </tr><tr>
+        <td>
+          13
+        </td>
+        <td>
+          212
+        </td>
+        <td>
+          148
+          -
+          175
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createPhysicalResources
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def createPhysicalResources
+        </td>
+      </tr><tr>
+        <td>
+          14
+        </td>
+        <td>
+          158
+        </td>
+        <td>
+          237
+          -
+          262
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xml \\ &quot;PhysicalResources&quot;
+        </td>
+      </tr><tr>
+        <td>
+          14
+        </td>
+        <td>
+          416
+        </td>
+        <td>
+          237
+          -
+          275
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xml \\ &quot;PhysicalResources&quot; \\ &quot;Physical&quot;
+        </td>
+      </tr><tr>
+        <td>
+          15
+        </td>
+        <td>
+          436
+        </td>
+        <td>
+          310
+          -
+          332
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createPhysicalResource
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          createPhysicalResource
+        </td>
+      </tr><tr>
+        <td>
+          15
+        </td>
+        <td>
+          46
+        </td>
+        <td>
+          292
+          -
+          333
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          traverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.traverse(prs, createPhysicalResource)
+        </td>
+      </tr><tr>
+        <td>
+          19
+        </td>
+        <td>
+          572
+        </td>
+        <td>
+          351
+          -
+          385
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createPhysicalResource
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          private def createPhysicalResource
+        </td>
+      </tr><tr>
+        <td>
+          20
+        </td>
+        <td>
+          580
+        </td>
+        <td>
+          432
+          -
+          588
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for\r\n      idPR &lt;- XML.fromAttribute(node,&quot;id&quot;)\r\n      tipo &lt;- XML.fromAttribute(node, &quot;type&quot;)\r\n      pr &lt;- PhysicalResources.from(idPR, tipo)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          21
+        </td>
+        <td>
+          349
+        </td>
+        <td>
+          451
+          -
+          479
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node,&quot;id&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          22
+        </td>
+        <td>
+          15
+        </td>
+        <td>
+          495
+          -
+          526
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node, &quot;type&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          22
+        </td>
+        <td>
+          257
+        </td>
+        <td>
+          487
+          -
+          588
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          tipo &lt;- XML.fromAttribute(node, &quot;type&quot;)\r\n      pr &lt;- PhysicalResources.from(idPR, tipo)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          23
+        </td>
+        <td>
+          160
+        </td>
+        <td>
+          540
+          -
+          574
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          PhysicalResources.from(idPR, tipo)
+        </td>
+      </tr><tr>
+        <td>
+          23
+        </td>
+        <td>
+          419
+        </td>
+        <td>
+          534
+          -
+          588
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr &lt;- PhysicalResources.from(idPR, tipo)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          27
+        </td>
+        <td>
+          260
+        </td>
+        <td>
+          596
+          -
+          620
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createHumanResources
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def createHumanResources
+        </td>
+      </tr><tr>
+        <td>
+          28
+        </td>
+        <td>
+          216
+        </td>
+        <td>
+          679
+          -
+          701
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xml \\ &quot;HumanResources&quot;
+        </td>
+      </tr><tr>
+        <td>
+          28
+        </td>
+        <td>
+          455
+        </td>
+        <td>
+          679
+          -
+          711
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xml \\ &quot;HumanResources&quot; \\ &quot;Human&quot;
+        </td>
+      </tr><tr>
+        <td>
+          29
+        </td>
+        <td>
+          606
+        </td>
+        <td>
+          728
+          -
+          766
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          traverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.traverse(prs, createHumanResource)
+        </td>
+      </tr><tr>
+        <td>
+          29
+        </td>
+        <td>
+          351
+        </td>
+        <td>
+          746
+          -
+          765
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createHumanResource
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          createHumanResource
+        </td>
+      </tr><tr>
+        <td>
+          33
+        </td>
+        <td>
+          36
+        </td>
+        <td>
+          784
+          -
+          815
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createHumanResource
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          private def createHumanResource
+        </td>
+      </tr><tr>
+        <td>
+          34
+        </td>
+        <td>
+          34
+        </td>
+        <td>
+          873
+          -
+          889
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          node \\ &quot;Handles&quot;
+        </td>
+      </tr><tr>
+        <td>
+          35
+        </td>
+        <td>
+          420
+        </td>
+        <td>
+          903
+          -
+          933
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          handles.map( h =&gt; h \\@ &quot;type&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          35
+        </td>
+        <td>
+          163
+        </td>
+        <td>
+          921
+          -
+          932
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\@
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          h \\@ &quot;type&quot;
+        </td>
+      </tr><tr>
+        <td>
+          37
+        </td>
+        <td>
+          563
+        </td>
+        <td>
+          941
+          -
+          1097
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for\r\n      idPR &lt;- XML.fromAttribute(node, &quot;id&quot;)\r\n      tipo &lt;- XML.fromAttribute(node, &quot;name&quot;)\r\n      pr &lt;- HumanResources.from(idPR, tipo,h)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          38
+        </td>
+        <td>
+          457
+        </td>
+        <td>
+          960
+          -
+          989
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node, &quot;id&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          39
+        </td>
+        <td>
+          207
+        </td>
+        <td>
+          997
+          -
+          1097
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          tipo &lt;- XML.fromAttribute(node, &quot;name&quot;)\r\n      pr &lt;- HumanResources.from(idPR, tipo,h)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          39
+        </td>
+        <td>
+          607
+        </td>
+        <td>
+          1005
+          -
+          1036
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node, &quot;name&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          40
+        </td>
+        <td>
+          147
+        </td>
+        <td>
+          1050
+          -
+          1083
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          HumanResources.from(idPR, tipo,h)
+        </td>
+      </tr><tr>
+        <td>
+          40
+        </td>
+        <td>
+          368
+        </td>
+        <td>
+          1044
+          -
+          1097
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr &lt;- HumanResources.from(idPR, tipo,h)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          44
+        </td>
+        <td>
+          211
+        </td>
+        <td>
+          1105
+          -
+          1120
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createTasks
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def createTasks
+        </td>
+      </tr><tr>
+        <td>
+          45
+        </td>
+        <td>
+          404
+        </td>
+        <td>
+          1206
+          -
+          1228
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xml \\ &quot;Tasks&quot; \\ &quot;Task&quot;
+        </td>
+      </tr><tr>
+        <td>
+          45
+        </td>
+        <td>
+          188
+        </td>
+        <td>
+          1206
+          -
+          1219
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xml \\ &quot;Tasks&quot;
+        </td>
+      </tr><tr>
+        <td>
+          46
+        </td>
+        <td>
+          564
+        </td>
+        <td>
+          1243
+          -
+          1300
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          traverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.traverse(ts, node =&gt; createTask(node, presourceList))
+        </td>
+      </tr><tr>
+        <td>
+          46
+        </td>
+        <td>
+          446
+        </td>
+        <td>
+          1268
+          -
+          1299
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createTask
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          createTask(node, presourceList)
+        </td>
+      </tr><tr>
+        <td>
+          50
+        </td>
+        <td>
+          597
+        </td>
+        <td>
+          1316
+          -
+          1338
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createTask
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          private def createTask
+        </td>
+      </tr><tr>
+        <td>
+          51
+        </td>
+        <td>
+          599
+        </td>
+        <td>
+          1419
+          -
+          1444
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          node \\ &quot;PhysicalResource&quot;
+        </td>
+      </tr><tr>
+        <td>
+          52
+        </td>
+        <td>
+          361
+        </td>
+        <td>
+          1460
+          -
+          1484
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr.map(h =&gt; h \\@ &quot;type&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          52
+        </td>
+        <td>
+          148
+        </td>
+        <td>
+          1472
+          -
+          1483
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\@
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          h \\@ &quot;type&quot;
+        </td>
+      </tr><tr>
+        <td>
+          54
+        </td>
+        <td>
+          2
+        </td>
+        <td>
+          1492
+          -
+          1799
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for\r\n      idPR &lt;- XML.fromAttribute(node, &quot;id&quot;)\r\n      duration &lt;- XML.fromAttribute(node, &quot;time&quot;)\r\n      _ &lt;- prl.find(t =&gt; !presourceList.exists(_.tipo.to == t)).fold(Right(()))(missing =&gt; Left(DomainError.TaskUsesNonExistentPRT(missing)))\r\n      pr &lt;- Task.from(idPR, duration, prl.toList)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          55
+        </td>
+        <td>
+          408
+        </td>
+        <td>
+          1511
+          -
+          1540
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node, &quot;id&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          56
+        </td>
+        <td>
+          159
+        </td>
+        <td>
+          1548
+          -
+          1799
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          duration &lt;- XML.fromAttribute(node, &quot;time&quot;)\r\n      _ &lt;- prl.find(t =&gt; !presourceList.exists(_.tipo.to == t)).fold(Right(()))(missing =&gt; Left(DomainError.TaskUsesNonExistentPRT(missing)))\r\n      pr &lt;- Task.from(idPR, duration, prl.toList)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          56
+        </td>
+        <td>
+          556
+        </td>
+        <td>
+          1560
+          -
+          1591
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node, &quot;time&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          57
+        </td>
+        <td>
+          137
+        </td>
+        <td>
+          1640
+          -
+          1649
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.tipo.to
+        </td>
+      </tr><tr>
+        <td>
+          57
+        </td>
+        <td>
+          448
+        </td>
+        <td>
+          1599
+          -
+          1799
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _ &lt;- prl.find(t =&gt; !presourceList.exists(_.tipo.to == t)).fold(Right(()))(missing =&gt; Left(DomainError.TaskUsesNonExistentPRT(missing)))\r\n      pr &lt;- Task.from(idPR, duration, prl.toList)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          57
+        </td>
+        <td>
+          214
+        </td>
+        <td>
+          1604
+          -
+          1734
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fold
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prl.find(t =&gt; !presourceList.exists(_.tipo.to == t)).fold(Right(()))(missing =&gt; Left(DomainError.TaskUsesNonExistentPRT(missing)))
+        </td>
+      </tr><tr>
+        <td>
+          57
+        </td>
+        <td>
+          4
+        </td>
+        <td>
+          1662
+          -
+          1667
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          57
+        </td>
+        <td>
+          410
+        </td>
+        <td>
+          1684
+          -
+          1688
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          57
+        </td>
+        <td>
+          350
+        </td>
+        <td>
+          1619
+          -
+          1655
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          exists
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          presourceList.exists(_.tipo.to == t)
+        </td>
+      </tr><tr>
+        <td>
+          57
+        </td>
+        <td>
+          595
+        </td>
+        <td>
+          1604
+          -
+          1656
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          find
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prl.find(t =&gt; !presourceList.exists(_.tipo.to == t))
+        </td>
+      </tr><tr>
+        <td>
+          58
+        </td>
+        <td>
+          185
+        </td>
+        <td>
+          1742
+          -
+          1799
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr &lt;- Task.from(idPR, duration, prl.toList)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          58
+        </td>
+        <td>
+          199
+        </td>
+        <td>
+          1742
+          -
+          1799
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pr &lt;- Task.from(idPR, duration, prl.toList)\r\n    yield pr
+        </td>
+      </tr><tr>
+        <td>
+          58
+        </td>
+        <td>
+          544
+        </td>
+        <td>
+          1748
+          -
+          1785
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Task.from(idPR, duration, prl.toList)
+        </td>
+      </tr><tr>
+        <td>
+          58
+        </td>
+        <td>
+          314
+        </td>
+        <td>
+          1774
+          -
+          1784
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          toList
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          prl.toList
+        </td>
+      </tr><tr>
+        <td>
+          61
+        </td>
+        <td>
+          187
+        </td>
+        <td>
+          1805
+          -
+          1823
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createProducts
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def createProducts
+        </td>
+      </tr><tr>
+        <td>
+          62
+        </td>
+        <td>
+          119
+        </td>
+        <td>
+          1894
+          -
+          1910
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xml \\ &quot;Products&quot;
+        </td>
+      </tr><tr>
+        <td>
+          62
+        </td>
+        <td>
+          379
+        </td>
+        <td>
+          1894
+          -
+          1922
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xml \\ &quot;Products&quot; \\ &quot;Product&quot;
+        </td>
+      </tr><tr>
+        <td>
+          63
+        </td>
+        <td>
+          395
+        </td>
+        <td>
+          1962
+          -
+          1991
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createProduct
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          createProduct(node, taskList)
+        </td>
+      </tr><tr>
+        <td>
+          63
+        </td>
+        <td>
+          6
+        </td>
+        <td>
+          1937
+          -
+          1992
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          traverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.traverse(ts, node =&gt; createProduct(node, taskList))
+        </td>
+      </tr><tr>
+        <td>
+          67
+        </td>
+        <td>
+          603
+        </td>
+        <td>
+          2008
+          -
+          2033
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createProduct
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          private def createProduct
+        </td>
+      </tr><tr>
+        <td>
+          68
+        </td>
+        <td>
+          573
+        </td>
+        <td>
+          2098
+          -
+          2114
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          node \\ &quot;Process&quot;
+        </td>
+      </tr><tr>
+        <td>
+          69
+        </td>
+        <td>
+          343
+        </td>
+        <td>
+          2129
+          -
+          2154
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          p.map(h =&gt; h \\@ &quot;tskref&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          69
+        </td>
+        <td>
+          202
+        </td>
+        <td>
+          2140
+          -
+          2153
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\@
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          h \\@ &quot;tskref&quot;
+        </td>
+      </tr><tr>
+        <td>
+          69
+        </td>
+        <td>
+          602
+        </td>
+        <td>
+          2129
+          -
+          2161
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          toList
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          p.map(h =&gt; h \\@ &quot;tskref&quot;).toList
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          381
+        </td>
+        <td>
+          2169
+          -
+          2367
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for\r\n      idPR &lt;- XML.fromAttribute(node, &quot;id&quot;)\r\n      name &lt;- XML.fromAttribute(node, &quot;name&quot;)\r\n      tasks &lt;- resolveTaskRefs(pl, taskList)\r\n      p &lt;- Product.from(idPR, name, tasks)\r\n    yield p
+        </td>
+      </tr><tr>
+        <td>
+          72
+        </td>
+        <td>
+          135
+        </td>
+        <td>
+          2188
+          -
+          2217
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node, &quot;id&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          73
+        </td>
+        <td>
+          28
+        </td>
+        <td>
+          2225
+          -
+          2367
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          name &lt;- XML.fromAttribute(node, &quot;name&quot;)\r\n      tasks &lt;- resolveTaskRefs(pl, taskList)\r\n      p &lt;- Product.from(idPR, name, tasks)\r\n    yield p
+        </td>
+      </tr><tr>
+        <td>
+          73
+        </td>
+        <td>
+          398
+        </td>
+        <td>
+          2233
+          -
+          2264
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node, &quot;name&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          178
+        </td>
+        <td>
+          2272
+          -
+          2367
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          tasks &lt;- resolveTaskRefs(pl, taskList)\r\n      p &lt;- Product.from(idPR, name, tasks)\r\n    yield p
+        </td>
+      </tr><tr>
+        <td>
+          74
+        </td>
+        <td>
+          575
+        </td>
+        <td>
+          2281
+          -
+          2310
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          resolveTaskRefs
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          resolveTaskRefs(pl, taskList)
+        </td>
+      </tr><tr>
+        <td>
+          75
+        </td>
+        <td>
+          223
+        </td>
+        <td>
+          2323
+          -
+          2354
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Product.from(idPR, name, tasks)
+        </td>
+      </tr><tr>
+        <td>
+          75
+        </td>
+        <td>
+          344
+        </td>
+        <td>
+          2318
+          -
+          2367
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          p &lt;- Product.from(idPR, name, tasks)\r\n    yield p
+        </td>
+      </tr><tr>
+        <td>
+          79
+        </td>
+        <td>
+          373
+        </td>
+        <td>
+          2420
+          -
+          2447
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          resolveTaskRefs
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          private def resolveTaskRefs
+        </td>
+      </tr><tr>
+        <td>
+          80
+        </td>
+        <td>
+          136
+        </td>
+        <td>
+          2535
+          -
+          2566
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          allTasks.map(t =&gt; t.id.to -&gt; t)
+        </td>
+      </tr><tr>
+        <td>
+          80
+        </td>
+        <td>
+          390
+        </td>
+        <td>
+          2553
+          -
+          2560
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          t.id.to
+        </td>
+      </tr><tr>
+        <td>
+          80
+        </td>
+        <td>
+          536
+        </td>
+        <td>
+          2553
+          -
+          2565
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          -&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          t.id.to -&gt; t
+        </td>
+      </tr><tr>
+        <td>
+          80
+        </td>
+        <td>
+          371
+        </td>
+        <td>
+          2535
+          -
+          2572
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          toMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          allTasks.map(t =&gt; t.id.to -&gt; t).toMap
+        </td>
+      </tr><tr>
+        <td>
+          82
+        </td>
+        <td>
+          179
+        </td>
+        <td>
+          2580
+          -
+          2696
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          traverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.traverse(taskRefs, ref =&gt;\r\n      taskMap.get(ref).fold(Left(DomainError.TaskDoesNotExist(ref)))(Right(_))\r\n    )
+        </td>
+      </tr><tr>
+        <td>
+          83
+        </td>
+        <td>
+          331
+        </td>
+        <td>
+          2617
+          -
+          2633
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          get
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskMap.get(ref)
+        </td>
+      </tr><tr>
+        <td>
+          83
+        </td>
+        <td>
+          557
+        </td>
+        <td>
+          2617
+          -
+          2689
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fold
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          taskMap.get(ref).fold(Left(DomainError.TaskDoesNotExist(ref)))(Right(_))
+        </td>
+      </tr><tr>
+        <td>
+          83
+        </td>
+        <td>
+          225
+        </td>
+        <td>
+          2639
+          -
+          2643
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          83
+        </td>
+        <td>
+          584
+        </td>
+        <td>
+          2680
+          -
+          2685
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          86
+        </td>
+        <td>
+          548
+        </td>
+        <td>
+          2702
+          -
+          2718
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createOrders
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def createOrders
+        </td>
+      </tr><tr>
+        <td>
+          87
+        </td>
+        <td>
+          139
+        </td>
+        <td>
+          2784
+          -
+          2808
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xml \\ &quot;Orders&quot; \\ &quot;Order&quot;
+        </td>
+      </tr><tr>
+        <td>
+          87
+        </td>
+        <td>
+          529
+        </td>
+        <td>
+          2784
+          -
+          2798
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          xml \\ &quot;Orders&quot;
+        </td>
+      </tr><tr>
+        <td>
+          88
+        </td>
+        <td>
+          394
+        </td>
+        <td>
+          2823
+          -
+          2870
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          traverse
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.traverse(ts, node =&gt; createOrder(node, pl))
+        </td>
+      </tr><tr>
+        <td>
+          88
+        </td>
+        <td>
+          162
+        </td>
+        <td>
+          2848
+          -
+          2869
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          createOrder
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          createOrder(node, pl)
+        </td>
+      </tr><tr>
+        <td>
+          92
+        </td>
+        <td>
+          424
+        </td>
+        <td>
+          2886
+          -
+          2909
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          createOrder
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          private def createOrder
+        </td>
+      </tr><tr>
+        <td>
+          93
+        </td>
+        <td>
+          334
+        </td>
+        <td>
+          2988
+          -
+          3004
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          \\
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          node \\ &quot;Process&quot;
+        </td>
+      </tr><tr>
+        <td>
+          95
+        </td>
+        <td>
+          87
+        </td>
+        <td>
+          3012
+          -
+          3358
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          for\r\n      idPR &lt;- XML.fromAttribute(node, &quot;id&quot;)\r\n      pRefStr &lt;- XML.fromAttribute(node, &quot;prdref&quot;)\r\n      product &lt;- products.find(_.idProduct.to == pRefStr).fold(Left(DomainError.ProductDoesNotExist(pRefStr)))(Right(_))\r\n      quantity &lt;- XML.fromAttribute(node, &quot;quantity&quot;)\r\n      order &lt;- Order.from(idPR, product, quantity)\r\n    yield order
+        </td>
+      </tr><tr>
+        <td>
+          96
+        </td>
+        <td>
+          587
+        </td>
+        <td>
+          3031
+          -
+          3060
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node, &quot;id&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          97
+        </td>
+        <td>
+          125
+        </td>
+        <td>
+          3079
+          -
+          3112
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node, &quot;prdref&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          97
+        </td>
+        <td>
+          380
+        </td>
+        <td>
+          3068
+          -
+          3358
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pRefStr &lt;- XML.fromAttribute(node, &quot;prdref&quot;)\r\n      product &lt;- products.find(_.idProduct.to == pRefStr).fold(Left(DomainError.ProductDoesNotExist(pRefStr)))(Right(_))\r\n      quantity &lt;- XML.fromAttribute(node, &quot;quantity&quot;)\r\n      order &lt;- Order.from(idPR, product, quantity)\r\n    yield order
+        </td>
+      </tr><tr>
+        <td>
+          98
+        </td>
+        <td>
+          322
+        </td>
+        <td>
+          3177
+          -
+          3181
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          98
+        </td>
+        <td>
+          531
+        </td>
+        <td>
+          3120
+          -
+          3358
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          product &lt;- products.find(_.idProduct.to == pRefStr).fold(Left(DomainError.ProductDoesNotExist(pRefStr)))(Right(_))\r\n      quantity &lt;- XML.fromAttribute(node, &quot;quantity&quot;)\r\n      order &lt;- Order.from(idPR, product, quantity)\r\n    yield order
+        </td>
+      </tr><tr>
+        <td>
+          98
+        </td>
+        <td>
+          88
+        </td>
+        <td>
+          3225
+          -
+          3230
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          98
+        </td>
+        <td>
+          165
+        </td>
+        <td>
+          3131
+          -
+          3171
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          find
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          products.find(_.idProduct.to == pRefStr)
+        </td>
+      </tr><tr>
+        <td>
+          98
+        </td>
+        <td>
+          422
+        </td>
+        <td>
+          3131
+          -
+          3234
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fold
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          products.find(_.idProduct.to == pRefStr).fold(Left(DomainError.ProductDoesNotExist(pRefStr)))(Right(_))
+        </td>
+      </tr><tr>
+        <td>
+          98
+        </td>
+        <td>
+          574
+        </td>
+        <td>
+          3145
+          -
+          3159
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          _.idProduct.to
+        </td>
+      </tr><tr>
+        <td>
+          99
+        </td>
+        <td>
+          370
+        </td>
+        <td>
+          3254
+          -
+          3289
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          fromAttribute
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          XML.fromAttribute(node, &quot;quantity&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          99
+        </td>
+        <td>
+          589
+        </td>
+        <td>
+          3242
+          -
+          3358
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          flatMap
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          quantity &lt;- XML.fromAttribute(node, &quot;quantity&quot;)\r\n      order &lt;- Order.from(idPR, product, quantity)\r\n    yield order
+        </td>
+      </tr><tr>
+        <td>
+          100
+        </td>
+        <td>
+          541
+        </td>
+        <td>
+          3306
+          -
+          3341
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Order.from(idPR, product, quantity)
+        </td>
+      </tr><tr>
+        <td>
+          100
+        </td>
+        <td>
+          153
+        </td>
+        <td>
+          3297
+          -
+          3358
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          map
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          order &lt;- Order.from(idPR, product, quantity)\r\n    yield order
+        </td>
+      </tr>
+    </table>
+          </div>
+        </div>
+      </body>
+    </html>

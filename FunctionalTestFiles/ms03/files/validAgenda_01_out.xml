@@ -1,0 +1,48 @@
+<Schedule xsi:schemaLocation="http://www.dei.isep.ipp.pt/tap-2025 ../../schedule.xsd " xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.dei.isep.ipp.pt/tap-2025">
+      <TaskSchedule order="ORD_1" productNumber="1" task="TSK_1" start="0" end="100">
+
+        <PhysicalResources>
+          <Physical id="PRS_2"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Maria"/><Human name="Antonio"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_1" productNumber="2" task="TSK_1" start="100" end="200">
+
+        <PhysicalResources>
+          <Physical id="PRS_2"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Maria"/><Human name="Antonio"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_2" productNumber="1" task="TSK_1" start="200" end="300">
+
+        <PhysicalResources>
+          <Physical id="PRS_2"/><Physical id="PRS_1"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Maria"/><Human name="Antonio"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_1" productNumber="1" task="TSK_2" start="300" end="380">
+
+        <PhysicalResources>
+          <Physical id="PRS_3"/><Physical id="PRS_2"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Maria"/><Human name="Antonio"/>
+        </HumanResources>
+      </TaskSchedule><TaskSchedule order="ORD_1" productNumber="2" task="TSK_2" start="380" end="460">
+
+        <PhysicalResources>
+          <Physical id="PRS_3"/><Physical id="PRS_2"/>
+        </PhysicalResources>
+
+        <HumanResources>
+          <Human name="Maria"/><Human name="Antonio"/>
+        </HumanResources>
+      </TaskSchedule>
+    </Schedule>

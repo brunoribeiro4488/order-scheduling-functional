@@ -1,0 +1,2256 @@
+<html>
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <title id="title">
+          pj\domain\simpleTypes\SimpleTypes.scala.html
+        </title>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/css/theme.default.min.css" type="text/css"/><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.20.1/js/jquery.tablesorter.min.js"></script><link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/css/bootstrap.min.css" type="text/css"/><script src="https://netdna.bootstrapcdn.com/bootstrap/3.0.3/js/bootstrap.min.js"></script><script type="text/javascript">
+        $(document).ready(function() {$(".tablesorter").tablesorter();});
+      </script>
+        <style>
+          table.codegrid { font-family: monospace; font-size: 12px; width: auto!important; }table.statementlist { width: auto!important; font-size: 13px; } table.codegrid td { padding: 0!important; border: 0!important } table td.linenumber { width: 40px!important; } 
+        </style>
+      </head>
+      <body style="font-family: monospace;">
+        <ul class="nav nav-tabs">
+          <li>
+            <a href="#codegrid" data-toggle="tab">Codegrid</a>
+          </li>
+          <li>
+            <a href="#statementlist" data-toggle="tab">Statement List</a>
+          </li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane active" id="codegrid">
+            <pre style='font-size: 12pt; font-family: courier, monospace;'>1 <span style=''>package pj.domain.simpleTypes
+</span>2 <span style=''>import pj.domain.*
+</span>3 <span style=''>import pj.domain.DomainError.*
+</span>4 <span style=''>
+</span>5 <span style=''>import scala.util.{Failure, Success, Try}
+</span>6 <span style=''>object SimpleTypes:
+</span>7 <span style=''>
+</span>8 <span style=''>  type Result[A] = Either[DomainError,A]
+</span>9 <span style=''>
+</span>10 <span style=''>  opaque type ResourceType = String
+</span>11 <span style=''>
+</span>12 <span style=''>  object ResourceType:
+</span>13 <span style=''>    </span><span style='background: #AEF1AE'>def from</span><span style=''>(rt: String): Result[ResourceType] =
+</span>14 <span style=''>      if (</span><span style='background: #AEF1AE'>rt.startsWith(&quot;PRST&quot;)</span><span style=''>) </span><span style='background: #AEF1AE'>Right(rt)</span><span style=''>
+</span>15 <span style=''>      else </span><span style='background: #AEF1AE'>Left(ResourceTypeError(rt))</span><span style=''>
+</span>16 <span style=''>
+</span>17 <span style=''>    extension (rt: ResourceType)
+</span>18 <span style=''>      </span><span style='background: #AEF1AE'>def to</span><span style=''>: String = rt
+</span>19 <span style=''>      </span><span style='background: #AEF1AE'>def compare</span><span style=''>(str: String): Boolean = str == rt
+</span>20 <span style=''>
+</span>21 <span style=''>  opaque type IdPhysical = String
+</span>22 <span style=''>  object IdPhysical:
+</span>23 <span style=''>    </span><span style='background: #AEF1AE'>def from</span><span style=''>(ip: String): Result[IdPhysical] =
+</span>24 <span style=''>      if (</span><span style='background: #AEF1AE'>ip.startsWith(&quot;PRS_&quot;)</span><span style=''>) </span><span style='background: #AEF1AE'>Right(ip)</span><span style=''>
+</span>25 <span style=''>      else </span><span style='background: #AEF1AE'>Left(InvalidPhysicalId(ip))</span><span style=''>
+</span>26 <span style=''>
+</span>27 <span style=''>    extension (ip: IdPhysical)
+</span>28 <span style=''>      </span><span style='background: #AEF1AE'>def to</span><span style=''>: String = ip
+</span>29 <span style=''>
+</span>30 <span style=''>  opaque type IdHuman = String
+</span>31 <span style=''>  object IdHuman:
+</span>32 <span style=''>    </span><span style='background: #AEF1AE'>def from</span><span style=''>(ih: String): Result[IdHuman] =
+</span>33 <span style=''>      if (</span><span style='background: #AEF1AE'>ih.startsWith(&quot;HRS_&quot;)</span><span style=''>) </span><span style='background: #AEF1AE'>Right(ih)</span><span style=''>
+</span>34 <span style=''>      else </span><span style='background: #AEF1AE'>Left(InvalidHumanId(ih))</span><span style=''>
+</span>35 <span style=''>
+</span>36 <span style=''>    extension (ih: IdHuman)
+</span>37 <span style=''>      </span><span style='background: #AEF1AE'>def to</span><span style=''>: String = ih
+</span>38 <span style=''>
+</span>39 <span style=''>  opaque type Name = String
+</span>40 <span style=''>
+</span>41 <span style=''>  object Name:
+</span>42 <span style=''>
+</span>43 <span style=''>    private val namePattern = </span><span style='background: #AEF1AE'>&quot;^[A-Za-z0-9][a-zA-Z0-9\\s'-]{1,49}$&quot;.r</span><span style=''>
+</span>44 <span style=''>
+</span>45 <span style=''>    </span><span style='background: #AEF1AE'>def from</span><span style=''>(name: String): Result[Name] =
+</span>46 <span style=''>      name match
+</span>47 <span style=''>        case n if </span><span style='background: #AEF1AE'>namePattern.matches(n)</span><span style=''> </span><span style='background: #AEF1AE'>=&gt; Right(n)</span><span style=''>
+</span>48 <span style=''>        case _ </span><span style='background: #AEF1AE'>=&gt; Left(InvalidName(name))</span><span style=''>
+</span>49 <span style=''>
+</span>50 <span style=''>    extension (name: Name)
+</span>51 <span style=''>      </span><span style='background: #AEF1AE'>def to</span><span style=''>: String = name
+</span>52 <span style=''>
+</span>53 <span style=''>
+</span>54 <span style=''>  opaque type IdTask = String
+</span>55 <span style=''>
+</span>56 <span style=''>  object IdTask:
+</span>57 <span style=''>    </span><span style='background: #AEF1AE'>def from</span><span style=''>(it: String): Result[IdTask] =
+</span>58 <span style=''>      if (</span><span style='background: #AEF1AE'>it.startsWith(&quot;TSK_&quot;)</span><span style=''>) </span><span style='background: #AEF1AE'>Right(it)</span><span style=''>
+</span>59 <span style=''>      else </span><span style='background: #AEF1AE'>Left(InvalidTaskId(it))</span><span style=''>
+</span>60 <span style=''>
+</span>61 <span style=''>    extension (it: IdTask)
+</span>62 <span style=''>      </span><span style='background: #AEF1AE'>def to</span><span style=''>: String = it
+</span>63 <span style=''>      </span><span style='background: #F0ADAD'>def compare</span><span style=''>(str: String): Boolean = str == it
+</span>64 <span style=''>
+</span>65 <span style=''>  opaque type Duration = Int
+</span>66 <span style=''>  object Duration:
+</span>67 <span style=''>    </span><span style='background: #AEF1AE'>def from</span><span style=''>(d: String): Result[Duration] =
+</span>68 <span style=''>      </span><span style='background: #AEF1AE'>Try(d.toInt)</span><span style=''> match
+</span>69 <span style=''>        case Failure(_) </span><span style='background: #AEF1AE'>=&gt; 
+</span>70 <span style=''></span><span style='background: #AEF1AE'>          Left(DomainError.InvalidDuration(d))</span><span style=''>
+</span>71 <span style=''>        case Success(value) </span><span style='background: #AEF1AE'>=&gt; 
+</span>72 <span style=''></span><span style='background: #AEF1AE'>          if(value &gt;0) Right(value)
+</span>73 <span style=''></span><span style='background: #AEF1AE'>          else Left(DomainError.InvalidDuration(d))</span><span style=''>
+</span>74 <span style=''>    
+</span>75 <span style=''>    extension (d: Duration)
+</span>76 <span style=''>      </span><span style='background: #AEF1AE'>def to</span><span style=''>: Int = d
+</span>77 <span style=''>
+</span>78 <span style=''>  opaque type IdProduct = String
+</span>79 <span style=''>  object IdProduct:
+</span>80 <span style=''>    </span><span style='background: #AEF1AE'>def from</span><span style=''>(idp: String): Result[IdProduct] =
+</span>81 <span style=''>      if (</span><span style='background: #AEF1AE'>idp.startsWith(&quot;PRD_&quot;)</span><span style=''>) </span><span style='background: #AEF1AE'>Right(idp)</span><span style=''>
+</span>82 <span style=''>      else </span><span style='background: #AEF1AE'>Left(InvalidProductId(idp))</span><span style=''>
+</span>83 <span style=''>
+</span>84 <span style=''>    extension (idp: IdProduct)
+</span>85 <span style=''>      </span><span style='background: #AEF1AE'>def to</span><span style=''>: String = idp
+</span>86 <span style=''>      </span><span style='background: #F0ADAD'>def compare</span><span style=''>(str: String): Boolean =
+</span>87 <span style=''>        idp == str
+</span>88 <span style=''>        
+</span>89 <span style=''>
+</span>90 <span style=''>  opaque type ProductName = String
+</span>91 <span style=''>  object ProductName:
+</span>92 <span style=''>    </span><span style='background: #AEF1AE'>def from</span><span style=''>(pn: String): Result[ProductName] =
+</span>93 <span style=''>      val s = </span><span style='background: #AEF1AE'>pn.trim()</span><span style=''>
+</span>94 <span style=''>      if(</span><span style='background: #AEF1AE'>s.nonEmpty</span><span style=''>) </span><span style='background: #AEF1AE'>Right(pn)</span><span style=''>
+</span>95 <span style=''>      else </span><span style='background: #AEF1AE'>Left(InvalidProductName(pn))</span><span style=''>
+</span>96 <span style=''>
+</span>97 <span style=''>    extension (pn: ProductName)
+</span>98 <span style=''>      </span><span style='background: #AEF1AE'>def to</span><span style=''>: String = pn
+</span>99 <span style=''>
+</span>100 <span style=''>  opaque type IdOrder = String
+</span>101 <span style=''>  object IdOrder:
+</span>102 <span style=''>    </span><span style='background: #AEF1AE'>def from</span><span style=''>(ido: String): Result[IdOrder] =
+</span>103 <span style=''>      if (</span><span style='background: #AEF1AE'>ido.startsWith(&quot;ORD_&quot;)</span><span style=''>) </span><span style='background: #AEF1AE'>Right(ido)</span><span style=''>
+</span>104 <span style=''>      else </span><span style='background: #AEF1AE'>Left(InvalidOrderId(ido))</span><span style=''>
+</span>105 <span style=''>
+</span>106 <span style=''>    extension (ido: IdOrder)
+</span>107 <span style=''>      </span><span style='background: #AEF1AE'>def to</span><span style=''>: String = ido
+</span>108 <span style=''>
+</span>109 <span style=''>  opaque type Quantity = Int
+</span>110 <span style=''>  object Quantity:
+</span>111 <span style=''>    </span><span style='background: #AEF1AE'>def from</span><span style=''>(q: String): Result[Quantity] =
+</span>112 <span style=''>      </span><span style='background: #AEF1AE'>Try(q.toInt)</span><span style=''> match
+</span>113 <span style=''>        case Failure(_) </span><span style='background: #AEF1AE'>=&gt;
+</span>114 <span style=''></span><span style='background: #AEF1AE'>          Left(DomainError.InvalidQuantity(q))</span><span style=''>
+</span>115 <span style=''>        case Success(value) </span><span style='background: #AEF1AE'>=&gt;
+</span>116 <span style=''></span><span style='background: #AEF1AE'>          if(value &gt;0) Right(value)
+</span>117 <span style=''></span><span style='background: #AEF1AE'>          else Left(DomainError.InvalidQuantity(q))</span><span style=''>
+</span>118 <span style=''>
+</span>119 <span style=''>    extension (q: Quantity)
+</span>120 <span style=''>      </span><span style='background: #AEF1AE'>def to</span><span style=''>: Int = q
+</span>121 <span style=''>
+</span>122 <span style=''>
+</span>123 <span style=''>
+</span>124 <span style=''>
+</span>125 <span style=''>
+</span>126 <span style=''>
+</span></pre>
+          </div>
+          <div class="tab-pane" id="statementlist">
+            <table cellspacing="0" cellpadding="0" class="table statementlist">
+      <tr>
+        <th>Line</th>
+        <th>Stmt Id</th>
+        <th>Pos</th>
+        <th>Tree</th>
+        <th>Symbol</th>
+        <th>Tests</th>
+        <th>Code</th>
+      </tr><tr>
+        <td>
+          13
+        </td>
+        <td>
+          524
+        </td>
+        <td>
+          262
+          -
+          270
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          14
+        </td>
+        <td>
+          100
+        </td>
+        <td>
+          341
+          -
+          346
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          14
+        </td>
+        <td>
+          338
+        </td>
+        <td>
+          318
+          -
+          339
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          startsWith
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          rt.startsWith(&quot;PRST&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          14
+        </td>
+        <td>
+          466
+        </td>
+        <td>
+          341
+          -
+          350
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right(rt)
+        </td>
+      </tr><tr>
+        <td>
+          15
+        </td>
+        <td>
+          358
+        </td>
+        <td>
+          363
+          -
+          367
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          15
+        </td>
+        <td>
+          145
+        </td>
+        <td>
+          363
+          -
+          390
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left(ResourceTypeError(rt))
+        </td>
+      </tr><tr>
+        <td>
+          18
+        </td>
+        <td>
+          289
+        </td>
+        <td>
+          434
+          -
+          440
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def to
+        </td>
+      </tr><tr>
+        <td>
+          19
+        </td>
+        <td>
+          171
+        </td>
+        <td>
+          461
+          -
+          472
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          compare
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def compare
+        </td>
+      </tr><tr>
+        <td>
+          23
+        </td>
+        <td>
+          130
+        </td>
+        <td>
+          571
+          -
+          579
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          24
+        </td>
+        <td>
+          101
+        </td>
+        <td>
+          648
+          -
+          657
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right(ip)
+        </td>
+      </tr><tr>
+        <td>
+          24
+        </td>
+        <td>
+          340
+        </td>
+        <td>
+          648
+          -
+          653
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          24
+        </td>
+        <td>
+          551
+        </td>
+        <td>
+          625
+          -
+          646
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          startsWith
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ip.startsWith(&quot;PRS_&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          25
+        </td>
+        <td>
+          360
+        </td>
+        <td>
+          670
+          -
+          697
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left(InvalidPhysicalId(ip))
+        </td>
+      </tr><tr>
+        <td>
+          25
+        </td>
+        <td>
+          476
+        </td>
+        <td>
+          670
+          -
+          674
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          28
+        </td>
+        <td>
+          512
+        </td>
+        <td>
+          739
+          -
+          745
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def to
+        </td>
+      </tr><tr>
+        <td>
+          32
+        </td>
+        <td>
+          501
+        </td>
+        <td>
+          817
+          -
+          825
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          33
+        </td>
+        <td>
+          79
+        </td>
+        <td>
+          891
+          -
+          896
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          33
+        </td>
+        <td>
+          291
+        </td>
+        <td>
+          868
+          -
+          889
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          startsWith
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ih.startsWith(&quot;HRS_&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          33
+        </td>
+        <td>
+          553
+        </td>
+        <td>
+          891
+          -
+          900
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right(ih)
+        </td>
+      </tr><tr>
+        <td>
+          34
+        </td>
+        <td>
+          92
+        </td>
+        <td>
+          913
+          -
+          937
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left(InvalidHumanId(ih))
+        </td>
+      </tr><tr>
+        <td>
+          34
+        </td>
+        <td>
+          317
+        </td>
+        <td>
+          913
+          -
+          917
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          37
+        </td>
+        <td>
+          376
+        </td>
+        <td>
+          976
+          -
+          982
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def to
+        </td>
+      </tr><tr>
+        <td>
+          43
+        </td>
+        <td>
+          133
+        </td>
+        <td>
+          1078
+          -
+          1115
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          augmentString
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          &quot;^[A-Za-z0-9][a-zA-Z0-9\\\\s'-]{1,49}$&quot;
+        </td>
+      </tr><tr>
+        <td>
+          43
+        </td>
+        <td>
+          515
+        </td>
+        <td>
+          1078
+          -
+          1117
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          r
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          &quot;^[A-Za-z0-9][a-zA-Z0-9\\\\s'-]{1,49}$&quot;.r
+        </td>
+      </tr><tr>
+        <td>
+          45
+        </td>
+        <td>
+          490
+        </td>
+        <td>
+          1125
+          -
+          1133
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          47
+        </td>
+        <td>
+          80
+        </td>
+        <td>
+          1227
+          -
+          1232
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          47
+        </td>
+        <td>
+          543
+        </td>
+        <td>
+          1224
+          -
+          1235
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt; Right(n)
+        </td>
+      </tr><tr>
+        <td>
+          47
+        </td>
+        <td>
+          284
+        </td>
+        <td>
+          1201
+          -
+          1223
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          matches
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          namePattern.matches(n)
+        </td>
+      </tr><tr>
+        <td>
+          48
+        </td>
+        <td>
+          95
+        </td>
+        <td>
+          1252
+          -
+          1278
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt; Left(InvalidName(name))
+        </td>
+      </tr><tr>
+        <td>
+          48
+        </td>
+        <td>
+          312
+        </td>
+        <td>
+          1255
+          -
+          1259
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          51
+        </td>
+        <td>
+          272
+        </td>
+        <td>
+          1316
+          -
+          1322
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def to
+        </td>
+      </tr><tr>
+        <td>
+          57
+        </td>
+        <td>
+          341
+        </td>
+        <td>
+          1398
+          -
+          1406
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          58
+        </td>
+        <td>
+          507
+        </td>
+        <td>
+          1471
+          -
+          1476
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          58
+        </td>
+        <td>
+          300
+        </td>
+        <td>
+          1471
+          -
+          1480
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right(it)
+        </td>
+      </tr><tr>
+        <td>
+          58
+        </td>
+        <td>
+          143
+        </td>
+        <td>
+          1448
+          -
+          1469
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          startsWith
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          it.startsWith(&quot;TSK_&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          59
+        </td>
+        <td>
+          66
+        </td>
+        <td>
+          1493
+          -
+          1497
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          59
+        </td>
+        <td>
+          571
+        </td>
+        <td>
+          1493
+          -
+          1516
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left(InvalidTaskId(it))
+        </td>
+      </tr><tr>
+        <td>
+          62
+        </td>
+        <td>
+          83
+        </td>
+        <td>
+          1554
+          -
+          1560
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def to
+        </td>
+      </tr><tr>
+        <td>
+          63
+        </td>
+        <td>
+          492
+        </td>
+        <td>
+          1581
+          -
+          1592
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          compare
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #F0ADAD">
+          def compare
+        </td>
+      </tr><tr>
+        <td>
+          67
+        </td>
+        <td>
+          132
+        </td>
+        <td>
+          1684
+          -
+          1692
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          68
+        </td>
+        <td>
+          128
+        </td>
+        <td>
+          1735
+          -
+          1736
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          augmentString
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          d
+        </td>
+      </tr><tr>
+        <td>
+          68
+        </td>
+        <td>
+          534
+        </td>
+        <td>
+          1735
+          -
+          1742
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          toInt
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          d.toInt
+        </td>
+      </tr><tr>
+        <td>
+          68
+        </td>
+        <td>
+          233
+        </td>
+        <td>
+          1731
+          -
+          1743
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Try(d.toInt)
+        </td>
+      </tr><tr>
+        <td>
+          69
+        </td>
+        <td>
+          69
+        </td>
+        <td>
+          1775
+          -
+          1826
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt; \r\n          Left(DomainError.InvalidDuration(d))
+        </td>
+      </tr><tr>
+        <td>
+          70
+        </td>
+        <td>
+          293
+        </td>
+        <td>
+          1790
+          -
+          1794
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          71
+        </td>
+        <td>
+          267
+        </td>
+        <td>
+          1856
+          -
+          1949
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt; \r\n          if(value &gt;0) Right(value)\r\n          else Left(DomainError.InvalidDuration(d))
+        </td>
+      </tr><tr>
+        <td>
+          72
+        </td>
+        <td>
+          325
+        </td>
+        <td>
+          1884
+          -
+          1896
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right(value)
+        </td>
+      </tr><tr>
+        <td>
+          72
+        </td>
+        <td>
+          554
+        </td>
+        <td>
+          1884
+          -
+          1889
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          73
+        </td>
+        <td>
+          479
+        </td>
+        <td>
+          1913
+          -
+          1949
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left(DomainError.InvalidDuration(d))
+        </td>
+      </tr><tr>
+        <td>
+          73
+        </td>
+        <td>
+          90
+        </td>
+        <td>
+          1913
+          -
+          1917
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          76
+        </td>
+        <td>
+          526
+        </td>
+        <td>
+          1992
+          -
+          1998
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def to
+        </td>
+      </tr><tr>
+        <td>
+          80
+        </td>
+        <td>
+          472
+        </td>
+        <td>
+          2070
+          -
+          2078
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          81
+        </td>
+        <td>
+          438
+        </td>
+        <td>
+          2148
+          -
+          2158
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right(idp)
+        </td>
+      </tr><tr>
+        <td>
+          81
+        </td>
+        <td>
+          73
+        </td>
+        <td>
+          2148
+          -
+          2153
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          81
+        </td>
+        <td>
+          282
+        </td>
+        <td>
+          2124
+          -
+          2146
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          startsWith
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          idp.startsWith(&quot;PRD_&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          82
+        </td>
+        <td>
+          116
+        </td>
+        <td>
+          2171
+          -
+          2198
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left(InvalidProductId(idp))
+        </td>
+      </tr><tr>
+        <td>
+          82
+        </td>
+        <td>
+          328
+        </td>
+        <td>
+          2171
+          -
+          2175
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          85
+        </td>
+        <td>
+          240
+        </td>
+        <td>
+          2240
+          -
+          2246
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def to
+        </td>
+      </tr><tr>
+        <td>
+          86
+        </td>
+        <td>
+          121
+        </td>
+        <td>
+          2268
+          -
+          2279
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          compare
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #F0ADAD">
+          def compare
+        </td>
+      </tr><tr>
+        <td>
+          92
+        </td>
+        <td>
+          263
+        </td>
+        <td>
+          2400
+          -
+          2408
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          93
+        </td>
+        <td>
+          505
+        </td>
+        <td>
+          2459
+          -
+          2468
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          trim
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          pn.trim()
+        </td>
+      </tr><tr>
+        <td>
+          94
+        </td>
+        <td>
+          439
+        </td>
+        <td>
+          2491
+          -
+          2496
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          94
+        </td>
+        <td>
+          47
+        </td>
+        <td>
+          2479
+          -
+          2489
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          nonEmpty
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          s.nonEmpty
+        </td>
+      </tr><tr>
+        <td>
+          94
+        </td>
+        <td>
+          318
+        </td>
+        <td>
+          2491
+          -
+          2500
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right(pn)
+        </td>
+      </tr><tr>
+        <td>
+          94
+        </td>
+        <td>
+          285
+        </td>
+        <td>
+          2479
+          -
+          2480
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          augmentString
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          s
+        </td>
+      </tr><tr>
+        <td>
+          95
+        </td>
+        <td>
+          474
+        </td>
+        <td>
+          2513
+          -
+          2541
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left(InvalidProductName(pn))
+        </td>
+      </tr><tr>
+        <td>
+          95
+        </td>
+        <td>
+          81
+        </td>
+        <td>
+          2513
+          -
+          2517
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          98
+        </td>
+        <td>
+          123
+        </td>
+        <td>
+          2584
+          -
+          2590
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def to
+        </td>
+      </tr><tr>
+        <td>
+          102
+        </td>
+        <td>
+          84
+        </td>
+        <td>
+          2662
+          -
+          2670
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          103
+        </td>
+        <td>
+          274
+        </td>
+        <td>
+          2738
+          -
+          2743
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          103
+        </td>
+        <td>
+          67
+        </td>
+        <td>
+          2738
+          -
+          2748
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right(ido)
+        </td>
+      </tr><tr>
+        <td>
+          103
+        </td>
+        <td>
+          538
+        </td>
+        <td>
+          2714
+          -
+          2736
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          startsWith
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          ido.startsWith(&quot;ORD_&quot;)
+        </td>
+      </tr><tr>
+        <td>
+          104
+        </td>
+        <td>
+          460
+        </td>
+        <td>
+          2761
+          -
+          2765
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          104
+        </td>
+        <td>
+          320
+        </td>
+        <td>
+          2761
+          -
+          2786
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left(InvalidOrderId(ido))
+        </td>
+      </tr><tr>
+        <td>
+          107
+        </td>
+        <td>
+          468
+        </td>
+        <td>
+          2826
+          -
+          2832
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def to
+        </td>
+      </tr><tr>
+        <td>
+          111
+        </td>
+        <td>
+          38
+        </td>
+        <td>
+          2904
+          -
+          2912
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          from
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def from
+        </td>
+      </tr><tr>
+        <td>
+          112
+        </td>
+        <td>
+          265
+        </td>
+        <td>
+          2951
+          -
+          2963
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Try(q.toInt)
+        </td>
+      </tr><tr>
+        <td>
+          112
+        </td>
+        <td>
+          37
+        </td>
+        <td>
+          2955
+          -
+          2956
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          augmentString
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          q
+        </td>
+      </tr><tr>
+        <td>
+          112
+        </td>
+        <td>
+          539
+        </td>
+        <td>
+          2955
+          -
+          2962
+        </td>
+        <td>
+          Select
+        </td>
+        <td>
+          toInt
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          q.toInt
+        </td>
+      </tr><tr>
+        <td>
+          113
+        </td>
+        <td>
+          56
+        </td>
+        <td>
+          2995
+          -
+          3045
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n          Left(DomainError.InvalidQuantity(q))
+        </td>
+      </tr><tr>
+        <td>
+          114
+        </td>
+        <td>
+          277
+        </td>
+        <td>
+          3009
+          -
+          3013
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          115
+        </td>
+        <td>
+          251
+        </td>
+        <td>
+          3075
+          -
+          3167
+        </td>
+        <td>
+          Block
+        </td>
+        <td>
+          &lt;none&gt;
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          =&gt;\r\n          if(value &gt;0) Right(value)\r\n          else Left(DomainError.InvalidQuantity(q))
+        </td>
+      </tr><tr>
+        <td>
+          116
+        </td>
+        <td>
+          461
+        </td>
+        <td>
+          3102
+          -
+          3107
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Right
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right
+        </td>
+      </tr><tr>
+        <td>
+          116
+        </td>
+        <td>
+          326
+        </td>
+        <td>
+          3102
+          -
+          3114
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Right(value)
+        </td>
+      </tr><tr>
+        <td>
+          117
+        </td>
+        <td>
+          480
+        </td>
+        <td>
+          3131
+          -
+          3167
+        </td>
+        <td>
+          Apply
+        </td>
+        <td>
+          apply
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left(DomainError.InvalidQuantity(q))
+        </td>
+      </tr><tr>
+        <td>
+          117
+        </td>
+        <td>
+          111
+        </td>
+        <td>
+          3131
+          -
+          3135
+        </td>
+        <td>
+          Ident
+        </td>
+        <td>
+          Left
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          Left
+        </td>
+      </tr><tr>
+        <td>
+          120
+        </td>
+        <td>
+          527
+        </td>
+        <td>
+          3206
+          -
+          3212
+        </td>
+        <td>
+          DefDef
+        </td>
+        <td>
+          to
+        </td>
+        <td>
+          
+        </td>
+        <td style="background: #AEF1AE">
+          def to
+        </td>
+      </tr>
+    </table>
+          </div>
+        </div>
+      </body>
+    </html>
